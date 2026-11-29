@@ -35,4 +35,4 @@ for f in rd0_trellis.scan(files, pr_text="Fix the login timeout"):
 ```
 
 The GitHub Action, `trellis.toml` reference and the full guide are at
-https://github.com/harshuljain13/rd0-trellis.
+https://github.com/ReviewDebtZero/rd0-trellis.

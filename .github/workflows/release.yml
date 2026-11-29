@@ -6,7 +6,7 @@ name: release
 #
 # One-time setup before the first run, at https://pypi.org/manage/account/publishing/
 #   PyPI project name : rd0-trellis
-#   Owner             : harshuljain13
+#   Owner             : ReviewDebtZero
 #   Repository        : rd0-trellis
 #   Workflow          : release.yml
 #   Environment       : pypi-rd0-trellis  <- create this under Settings > Environments

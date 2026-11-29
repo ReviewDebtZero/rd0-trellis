@@ -38,10 +38,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/harshuljain13/rd0-trellis"
-Source = "https://github.com/harshuljain13/rd0-trellis"
-Issues = "https://github.com/harshuljain13/rd0-trellis/issues"
-Changelog = "https://github.com/harshuljain13/rd0-trellis/releases"
+Homepage = "https://github.com/ReviewDebtZero/rd0-trellis"
+Source = "https://github.com/ReviewDebtZero/rd0-trellis"
+Issues = "https://github.com/ReviewDebtZero/rd0-trellis/issues"
+Changelog = "https://github.com/ReviewDebtZero/rd0-trellis/releases"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
