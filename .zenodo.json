@@ -3,7 +3,9 @@
   "upload_type": "software",
   "description": "<p>Trellis audits which rules in agent instruction files (AGENTS.md, CLAUDE.md, .cursor/rules, Copilot instructions) are enforced by a check, writes ESLint, Ruff, import-linter or trellis.toml config for the checkable ones, flags agent-PR slop (scope creep, workaround comments, unexplained suppressions, commented-out code), and ratchets: a PR fails only when an error-level rule has more hits than before. Pure Python, no LLM or API key. Part of rd0, a toolkit for review debt.</p>",
   "creators": [
-    {"name": "Jain, Harshul"}
+    {
+      "name": "Jain, Harshul"
+    }
   ],
   "license": "MIT",
   "keywords": [
@@ -15,9 +17,5 @@
     "ratchet",
     "github-action",
     "static-analysis"
-  ],
-  "related_identifiers": [
-    {"identifier": "https://github.com/ReviewDebtZero/rd0-trellis", "relation": "isSupplementTo", "resource_type": "software", "scheme": "url"},
-    {"identifier": "https://pypi.org/project/rd0-trellis/", "relation": "isIdenticalTo", "resource_type": "software", "scheme": "url"}
   ]
 }
