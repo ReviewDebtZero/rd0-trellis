@@ -222,7 +222,7 @@ Dev: `pip install -e "./packages/rd0-trellis[dev]"` then `cd packages/rd0-trelli
   author   = {Jain, Harshul},
   title    = {Trellis: Turning Agent Instructions and Repeat Review Corrections into CI Checks},
   url      = {https://github.com/ReviewDebtZero/rd0-trellis},
-  version  = {0.1.0},
+  version  = {0.1.1},
   year     = {2026},
   license  = {MIT}
 }

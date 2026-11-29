@@ -4,15 +4,15 @@ name: release
 # you trigger it by hand. Uses PyPI Trusted Publishing, so there is no API token
 # stored in this repository.
 #
-# One-time setup before the first run, at https://pypi.org/manage/account/publishing/
+# Trusted publisher, at https://pypi.org/manage/project/rd0-trellis/settings/publishing/
 #   PyPI project name : rd0-trellis
 #   Owner             : ReviewDebtZero
 #   Repository        : rd0-trellis
 #   Workflow          : release.yml
 #   Environment       : pypi-rd0-trellis  <- create this under Settings > Environments
 #
-# Use the *pending publisher* form: the project does not exist on PyPI yet, and
-# a pending publisher creates it on the first successful run.
+# Zenodo mints a DOI from the GitHub *release* for the tag (not from the tag alone),
+# using .zenodo.json at the repo root.
 
 on:
   push:

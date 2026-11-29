@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rd0-trellis"
-version = "0.1.0"
+version = "0.1.1"
 description = "Trellis: stop reviewing the same mistake twice. Turns AGENTS.md rules and agent-PR slop into CI checks. Part of rd0, a toolkit for review debt."
 readme = "README.md"
 requires-python = ">=3.9"
