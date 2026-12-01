@@ -199,7 +199,8 @@ _BIOME_BOTH = {"noExplicitAny", "noDebugger", "noGlobalEval", "noDoubleEquals", 
 BIOME_DEFAULTS = {"1": _BIOME_BOTH | {"noVar"}, "2": _BIOME_BOTH | {"noUnusedVariables", "noTsIgnore"}, "": _BIOME_BOTH}
 BIOME_GROUP = {"noExplicitAny": "suspicious", "noDebugger": "suspicious", "noGlobalEval": "security",
                "noDoubleEquals": "suspicious", "useConst": "style", "noNonNullAssertion": "style", "noVar": "style",
-               "noUnusedVariables": "correctness", "noTsIgnore": "suspicious"}
+               "noUnusedVariables": "correctness", "noTsIgnore": "suspicious", "noConsole": "suspicious",
+               "noDefaultExport": "style", "noNestedTernary": "style", "noEnum": "style"}
 OXLINT_DEFAULTS = {"no-debugger", "no-eval", "no-unused-vars"}
 
 ESLINT_MAP_PY = {"todo": ("ruff", "FIX002"), "unused": ("ruff", "F401")}

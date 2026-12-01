@@ -221,3 +221,10 @@ def test_biome_settings(tmp_path):
     got = _rules(tmp_path, TS_RULES, **{"biome.json": group_off})
     assert got["@typescript-eslint/no-explicit-any"] == ("enforced", "biome")
     assert got["@typescript-eslint/no-non-null-assertion"] == ("enforceable", "")
+
+
+def test_biome_group_all(tmp_path):
+    got = _rules(tmp_path, "- Avoid nested ternaries.\n- Do not use `any`.\n",
+                 **{"biome.json": '{"linter": {"rules": {"recommended": false, "style": {"all": true}}}}'})
+    assert got["no-nested-ternary"] == ("enforced", "biome")
+    assert got["@typescript-eslint/no-explicit-any"] == ("enforceable", "")
