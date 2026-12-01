@@ -1,0 +1,151 @@
+{
+  "version": "0.1.0",
+  "scan": {
+    "prs": 11996,
+    "merged": 8211,
+    "base_line_undone": 10.8,
+    "base_file_undone": 3.2,
+    "agents": {
+      "OpenAI_Codex": 1066,
+      "Cursor": 379,
+      "Devin": 369,
+      "Claude_Code": 5125,
+      "Google_Jules": 87,
+      "Copilot": 4970
+    },
+    "min_undone": 5.0,
+    "max_far": 3.0,
+    "checks": [
+      {
+        "key": "scope:new-doc",
+        "name": "New summary/notes document",
+        "flags_per_100": 9.0,
+        "undone": 12.4,
+        "undone_lo": 10.5,
+        "undone_hi": 14.5,
+        "far": 1.7,
+        "pass": true
+      },
+      {
+        "key": "bare-suppression",
+        "name": "Suppression with no reason",
+        "flags_per_100": 26.6,
+        "undone": 12.1,
+        "undone_lo": 11.0,
+        "undone_hi": 13.3,
+        "far": 2.1,
+        "pass": true
+      },
+      {
+        "key": "scope:lockfile",
+        "name": "Lockfile without manifest",
+        "flags_per_100": 5.1,
+        "undone": 4.1,
+        "undone_lo": 2.8,
+        "undone_hi": 6.0,
+        "far": 2.5,
+        "pass": false
+      },
+      {
+        "key": "scope:ci",
+        "name": "CI config change",
+        "flags_per_100": 29.8,
+        "undone": 2.1,
+        "undone_lo": 1.7,
+        "undone_hi": 2.6,
+        "far": 2.7,
+        "pass": false
+      },
+      {
+        "key": "scope:gitignore",
+        "name": "`.gitignore` change",
+        "flags_per_100": 10.0,
+        "undone": 3.2,
+        "undone_lo": 2.3,
+        "undone_hi": 4.3,
+        "far": 3.9,
+        "pass": false
+      },
+      {
+        "key": "workaround-comment",
+        "name": "Workaround comment",
+        "flags_per_100": 20.6,
+        "undone": 15.8,
+        "undone_lo": 14.4,
+        "undone_hi": 17.3,
+        "far": 4.3,
+        "pass": false
+      },
+      {
+        "key": "commented-out-code",
+        "name": "Commented-out code",
+        "flags_per_100": 105.3,
+        "undone": 12.3,
+        "undone_lo": 11.8,
+        "undone_hi": 12.9,
+        "far": 5.4,
+        "pass": false
+      },
+      {
+        "key": "scope:unrelated",
+        "name": "File outside the paths the PR names",
+        "flags_per_100": 812.7,
+        "undone": 4.0,
+        "undone_lo": 3.9,
+        "undone_hi": 4.2,
+        "far": 16.3,
+        "pass": false
+      }
+    ],
+    "n_pass": 2
+  },
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "prs": 862,
+    "merged": 612,
+    "base_line_undone": 11.3,
+    "tokens_per_pr": 3800,
+    "seconds_per_pr": 1.6,
+    "rows": [
+      {
+        "name": "Trellis, the two passing checks",
+        "ours": true,
+        "flagged_pct": 2,
+        "flags_per_100": 2.2,
+        "undone": 15.8,
+        "far": 0.8
+      },
+      {
+        "name": "Trellis, all eight checks",
+        "ours": true,
+        "flagged_pct": 18,
+        "flags_per_100": 36.8,
+        "undone": 5.1,
+        "far": 11.1
+      },
+      {
+        "name": "Haiku, the same eight classes",
+        "ours": false,
+        "flagged_pct": 55,
+        "flags_per_100": 88.2,
+        "undone": 12.1,
+        "far": 32.1
+      },
+      {
+        "name": "Haiku, all issues including bugs",
+        "ours": false,
+        "flagged_pct": 88,
+        "flags_per_100": 257.1,
+        "undone": 9.2,
+        "far": 48.6
+      }
+    ]
+  },
+  "audit": {
+    "sampled": 300,
+    "reachable": 295,
+    "with_instruction_files": 135,
+    "with_rules": 134,
+    "repos_with_unenforced_checkable_rule": 61
+  }
+}
