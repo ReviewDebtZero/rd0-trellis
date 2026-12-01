@@ -24,7 +24,7 @@ export function CopyLine({ command, className = "" }: { command: string; classNa
       <span aria-hidden className="select-none text-accent">
         $
       </span>
-      <code className="min-w-0 flex-1 truncate text-fg" title={command}>{command}</code>
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-fg" title={command}>{command}</code>
       <button
         type="button"
         onClick={copy}
