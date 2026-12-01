@@ -1,49 +1,47 @@
 {
-  "repos": 757,
+  "repos": 756,
   "skipped_no_instruction_files": [
     "Metaculus/metaculus",
     "facebook/sapling",
     "imbue-ai/mngr",
     "open-jarvis/OpenJarvis"
   ],
-  "rules": 148265,
-  "enforced": 185,
-  "enforceable": 1563,
-  "judgment": 146517,
+  "rules": 148240,
+  "enforced": 175,
+  "enforceable": 1572,
+  "judgment": 146493,
   "checkable_pct": 1.18,
-  "unenforced_of_checkable_pct": 89.42,
-  "repos_with_checkable": 469,
+  "unenforced_of_checkable_pct": 89.98,
+  "repos_with_checkable": 468,
   "repos_with_enforced": 99,
-  "rules_per_repo_median": 99,
+  "rules_per_repo_median": 99.0,
   "by_status_tool": {
-    "enforceable/eslint": 261,
+    "enforceable/eslint": 263,
     "enforceable/ruff": 90,
-    "enforceable/trellis": 1212,
-    "enforced/eslint": 142,
+    "enforceable/trellis": 1219,
+    "enforced/eslint": 140,
     "enforced/ruff": 33,
-    "enforced/trellis": 10
+    "enforced/trellis": 2
   },
   "enforced_by": {
-    "eslint": 56,
-    "biome": 36,
+    "eslint": 53,
+    "biome": 37,
     "ruff": 33,
     "eslint-preset": 16,
     "eslint (import rule)": 13,
     "oxlint": 13,
     "tsconfig": 8,
-    "equivalent:PGH004": 7,
-    "equivalent:ERA001": 2,
-    "equivalent:eslint-comments/no-unlimited-disable": 1
+    "equivalent:ERA001": 2
   },
-  "enforceable_eslint_with_unresolved_shared_config": 24,
+  "enforceable_eslint_with_unresolved_shared_config": 26,
   "trellis_native": {
-    "enforced": 10,
-    "enforceable": 1212,
-    "unenforced_pct": 99.18
+    "enforced": 2,
+    "enforceable": 1219,
+    "unenforced_pct": 99.84
   },
   "standard_tools": {
-    "enforced": 175,
-    "enforceable": 351,
-    "unenforced_pct": 66.73
+    "enforced": 173,
+    "enforceable": 353,
+    "unenforced_pct": 67.11
   }
 }
