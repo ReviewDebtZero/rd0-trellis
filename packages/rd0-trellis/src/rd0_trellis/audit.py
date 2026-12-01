@@ -197,6 +197,9 @@ BIOME_NAMES = {
 }
 _BIOME_BOTH = {"noExplicitAny", "noDebugger", "noGlobalEval", "noDoubleEquals", "useConst", "noNonNullAssertion"}
 BIOME_DEFAULTS = {"1": _BIOME_BOTH | {"noVar"}, "2": _BIOME_BOTH | {"noUnusedVariables", "noTsIgnore"}, "": _BIOME_BOTH}
+BIOME_GROUP = {"noExplicitAny": "suspicious", "noDebugger": "suspicious", "noGlobalEval": "security",
+               "noDoubleEquals": "suspicious", "useConst": "style", "noNonNullAssertion": "style", "noVar": "style",
+               "noUnusedVariables": "correctness", "noTsIgnore": "suspicious"}
 OXLINT_DEFAULTS = {"no-debugger", "no-eval", "no-unused-vars"}
 
 ESLINT_MAP_PY = {"todo": ("ruff", "FIX002"), "unused": ("ruff", "F401")}
@@ -378,9 +381,9 @@ class Configs:
     eslint_presets: set = field(default_factory=set)
     eslint_shared: list = field(default_factory=list)
     biome: str | None = None  # None: no Biome; else the major version if known ("1", "2" or "")
-    biome_text: str = ""
+    biome_cfgs: list = field(default_factory=list)
     oxlint: bool = False
-    oxlint_text: str = ""
+    oxlint_cfgs: list = field(default_factory=list)
     ts_unused: bool = False
 
     def ruff_on(self, code: str) -> bool:
@@ -407,10 +410,50 @@ def _eslint_on(text: str, rule: str) -> bool:
     return state if state is not None else rule in text
 
 
-def _level(text: str, key: str) -> bool | None:
-    """Biome/oxlint JSON: `"key": "error"` or `"key": {"level": "warn"}` or `"key": ["deny"]`."""
-    m = re.search(rf'"{key}"' + r'\s*:\s*(?:\{[^}]*?"level"\s*:\s*|\[\s*)?"(\w+)"', text)
-    return None if not m else m.group(1) not in ("off", "allow")
+_COMMENTS = re.compile(r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*[\s\S]*?\*/""")
+
+
+def strip_comments(text: str) -> str:
+    """Drop // and /* */ comments from JS or JSONC, leaving string literals alone."""
+    return _COMMENTS.sub(lambda m: m.group(1) or "", text)
+
+
+def _jsonc(text: str) -> dict:
+    try:
+        d = json.loads(re.sub(r",(\s*[}\]])", r"\1", strip_comments(text)))
+    except ValueError:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _sub(d, key) -> dict:
+    v = d.get(key) if isinstance(d, dict) else None
+    return v if isinstance(v, dict) else {}
+
+
+def _biome_on(d: dict, names: list, major: str) -> bool:
+    linter = _sub(d, "linter")
+    if linter.get("enabled") is False:
+        return False
+    rules = _sub(linter, "rules")
+    for group in rules.values():
+        for n in names:
+            if isinstance(group, dict) and n in group:
+                v = group[n]
+                return (v.get("level", "on") if isinstance(v, dict) else v) != "off"
+    name, grp = names[0], _sub(rules, BIOME_GROUP.get(names[0], ""))
+    if rules.get("all") is True or grp.get("all") is True:
+        return True
+    return (name in BIOME_DEFAULTS.get(major, _BIOME_BOTH) and rules.get("recommended") is not False
+            and grp.get("recommended") is not False)
+
+
+def _oxlint_on(d: dict, short: str) -> bool:
+    for k, v in _sub(d, "rules").items():
+        if k == short or k.endswith("/" + short):
+            lvl = v[0] if isinstance(v, list) and v else v
+            return lvl not in ("off", "allow", 0, "0")
+    return short in OXLINT_DEFAULTS and _sub(d, "categories").get("correctness", "on") not in ("off", "allow")
 
 
 def js_enforcer(cfg: Configs, rule: str) -> str:
@@ -425,18 +468,12 @@ def js_enforcer(cfg: Configs, rule: str) -> str:
         return "eslint-preset"
     b = BIOME_NAMES.get(rule)
     if cfg.biome is not None and b:
-        st = _level(cfg.biome_text, b)
-        if st is None and b == "noConsole":
-            st = _level(cfg.biome_text, "noConsoleLog")
-        if st or (st is None and not re.search(r'"recommended"\s*:\s*false', cfg.biome_text)
-                  and (b in BIOME_DEFAULTS[cfg.biome] or re.search(r'"all"\s*:\s*true', cfg.biome_text))):
+        names = [b, "noConsoleLog"] if b == "noConsole" else [b]
+        if any(_biome_on(d, names, cfg.biome) for d in cfg.biome_cfgs or [{}]):
             return "biome"
-    if cfg.oxlint and rule != "TSEnumDeclaration":
-        short = rule.split("/")[-1]
-        st = _level(cfg.oxlint_text, r"(?:[\w@-]+/)?" + re.escape(short))
-        if st or (st is None and short in OXLINT_DEFAULTS
-                  and not re.search(r'"correctness"\s*:\s*"(?:off|allow)"', cfg.oxlint_text)):
-            return "oxlint"
+    if (cfg.oxlint and rule != "TSEnumDeclaration"
+            and any(_oxlint_on(d, rule.split("/")[-1]) for d in cfg.oxlint_cfgs or [{}])):
+        return "oxlint"
     if rule == "@typescript-eslint/no-unused-vars" and cfg.ts_unused:
         return "tsconfig"
     return ""
@@ -487,7 +524,7 @@ def read_configs(paths: list, read) -> Configs:
         if ESLINT_FILES.search(p):
             t = read(p) or ""
             if os.path.basename(p) != "package.json" or '"eslintConfig"' in t:
-                cfg.eslint += "\n" + t
+                cfg.eslint += "\n" + (t if p.endswith((".yaml", ".yml")) else strip_comments(t))
         if RUFF_FILES.search(p):
             t = read(p) or ""
             try:
@@ -513,19 +550,20 @@ def read_configs(paths: list, read) -> Configs:
             cfg.trellis += "\n" + (read(p) or "")
         if BIOME_FILES.search(p):
             t = read(p) or ""
-            cfg.biome_text += "\n" + t
-            m = re.search(r"biomejs\.dev/schemas/(\d)\.", t)
+            d = _jsonc(t)
+            cfg.biome_cfgs.append(d)
+            m = re.search(r"biomejs\.dev/schemas/([12])\.", str(d.get("$schema", "")))
             cfg.biome = m.group(1) if m else (cfg.biome or "")
         if OXLINT_FILES.search(p):
             cfg.oxlint = True
-            cfg.oxlint_text += "\n" + (read(p) or "")
-        if TSCONFIG_FILES.search(p) and re.search(r'"noUnusedLocals"\s*:\s*true', read(p) or ""):
+            cfg.oxlint_cfgs.append(_jsonc(read(p) or ""))
+        if TSCONFIG_FILES.search(p) and _sub(_jsonc(read(p) or ""), "compilerOptions").get("noUnusedLocals") is True:
             cfg.ts_unused = True
         if os.path.basename(p) == "package.json":
             t = read(p) or ""
-            m = re.search(r'"@biomejs/biome"\s*:\s*"[^\d"]*(\d)', t)
+            m = re.search(r'"@biomejs/biome"\s*:\s*"([~^=v ]*([12])\.)?', t)
             if m and not cfg.biome:
-                cfg.biome = m.group(1)
+                cfg.biome = m.group(2) or ""
             if re.search(r'"oxlint"\s*:', t):
                 cfg.oxlint = True
         if p.startswith(".github/workflows/"):

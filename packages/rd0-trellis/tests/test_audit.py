@@ -155,8 +155,8 @@ def test_eslint_presets_enforce_their_rules(tmp_path):
     assert got["no-var"] == ("enforced", "eslint-preset")
     assert got["no-nested-ternary"] == ("enforceable", "")
     assert got["@typescript-eslint/no-non-null-assertion"] == ("enforceable", "")
-    (tmp_path / "eslint.config.mjs").write_text(flat.replace("recommended", "strict") +
-                                                "// rules: { '@typescript-eslint/no-explicit-any': 'off' }\n")
+    (tmp_path / "eslint.config.mjs").write_text(flat.replace("recommended", "strict").replace(
+        ");", ", { rules: { '@typescript-eslint/no-explicit-any': 'off' } });"))
     got = {i.rule: i.status for i in audit(str(tmp_path)).items if i.rule}
     assert got["@typescript-eslint/no-explicit-any"] == "enforceable"
     assert got["@typescript-eslint/no-non-null-assertion"] == "enforced"
@@ -191,3 +191,25 @@ def test_shared_eslint_configs_are_flagged(tmp_path):
     (tmp_path / "AGENTS.md").write_text("- Never use `var`.\n")
     (item,) = [i for i in audit(str(tmp_path)).items if i.rule]
     assert item.status == "enforceable" and item.detail == {"unresolved_shared_configs": ["@acme/eslint-config", "airbnb"]}
+
+
+def test_commented_out_config_is_ignored(tmp_path):
+    flat = "// export default tseslint.config(tseslint.configs.recommended);\nexport default [{ rules: { /* 'no-var': 'off' */ } }];\n"
+    got = _rules(tmp_path, TS_RULES + "- No unused variables.\n", **{
+        "package.json": "{}", "eslint.config.mjs": flat,
+        "tsconfig.json": '{\n  "compilerOptions": {\n    // "noUnusedLocals": true,\n    "strict": true,\n  },\n}'})
+    assert got["@typescript-eslint/no-explicit-any"] == ("enforceable", "")
+    assert got["@typescript-eslint/no-unused-vars"] == ("enforceable", "")
+
+
+def test_biome_settings(tmp_path):
+    pkg = '{"devDependencies": {"@biomejs/biome": ">=0.0.0 <3"}}'
+    assert _rules(tmp_path, "- Do not use `any`.\n", **{"package.json": pkg})["@typescript-eslint/no-explicit-any"] == (
+        "enforced", "biome")
+    off = '{"linter": {"enabled": false, "rules": {"style": {"noNestedTernary": "error"}}}}'
+    got = _rules(tmp_path, TS_RULES, **{"biome.json": off})
+    assert set(got.values()) == {("enforceable", "")}
+    group_off = '{"linter": {"rules": {"style": {"recommended": false}}}}'
+    got = _rules(tmp_path, TS_RULES, **{"biome.json": group_off})
+    assert got["@typescript-eslint/no-explicit-any"] == ("enforced", "biome")
+    assert got["@typescript-eslint/no-non-null-assertion"] == ("enforceable", "")
