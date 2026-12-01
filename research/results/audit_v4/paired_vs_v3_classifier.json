@@ -1,0 +1,15 @@
+{
+  "repos": 761,
+  "status_moves": {
+    "enforceable->enforced": 80,
+    "enforced->enforceable": 3
+  },
+  "newly_enforced_by": {
+    "eslint/biome": 37,
+    "eslint/eslint-preset": 16,
+    "eslint/oxlint": 13,
+    "eslint/tsconfig": 8,
+    "eslint/eslint": 4,
+    "trellis/equivalent:ERA001": 2
+  }
+}

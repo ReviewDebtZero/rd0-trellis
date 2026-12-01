@@ -29,3 +29,8 @@
 **/trellis.toml
 **/.trellis.toml
 **/.github/workflows/**
+**/biome.json
+**/biome.jsonc
+**/.oxlintrc.json
+**/oxlintrc.json
+**/tsconfig*.json
