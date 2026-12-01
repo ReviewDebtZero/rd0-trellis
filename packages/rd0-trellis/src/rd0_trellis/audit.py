@@ -479,20 +479,20 @@ def js_enforcer(cfg: Configs, rule: str) -> str:
     return ""
 
 
-# Standard-tool rules that do what a trellis built-in does.
+# Standard-tool rules that do what a trellis built-in does (full), or only part of it (partial: they catch blanket
+# suppressions, not suppressions that name a rule but give no reason).
 TRELLIS_EQUIVALENTS = {
-    "bare-suppression": (["eslint-comments/no-unlimited-disable", "eslint-comments/require-description"],
-                         ["PGH004"]),
-    "commented-out-code": (["no-commented-code", "no-commented-out-code"], ["ERA001"]),
+    "bare-suppression": {"full": (["eslint-comments/require-description"], []),
+                         "partial": (["eslint-comments/no-unlimited-disable"], ["PGH003", "PGH004"])},
+    "commented-out-code": {"full": (["no-commented-code", "no-commented-out-code"], ["ERA001"])},
 }
 
 
-def trellis_equivalent(cfg: Configs, rule: str) -> str:
-    js, py = TRELLIS_EQUIVALENTS.get(rule, ([], []))
+def trellis_equivalent(cfg: Configs, rule: str, kind: str = "full") -> str:
+    js, py = TRELLIS_EQUIVALENTS.get(rule, {}).get(kind, ([], []))
     for r in js:
-        if re.search(rf"""[/"']{re.escape(r)}["']\s*:""", cfg.eslint) and _eslint_on(cfg.eslint, r):
-            return r
-        if r in cfg.eslint_presets:
+        st = _eslint_state(cfg.eslint, r)
+        if st or (st is None and r in cfg.eslint_presets):
             return r
     return next((c for c in py if cfg.ruff_on(c)), "")
 
@@ -741,6 +741,7 @@ def classify(text: str, cfg: Configs, em: _Emitter) -> tuple:
         if tool == "trellis":
             by = "trellis" if cfg.trellis_in_ci and cfg.trellis_levels.get(rule) != "off" else ""
             by = by or ("equivalent:" + trellis_equivalent(cfg, rule) if trellis_equivalent(cfg, rule) else "")
+            partial = "" if by else trellis_equivalent(cfg, rule, "partial")
             if not by:
                 em.trellis_builtins.add(rule)
         elif tool == "eslint":
@@ -755,7 +756,7 @@ def classify(text: str, cfg: Configs, em: _Emitter) -> tuple:
             by = "ruff" if cfg.ruff_on(rule) else ""
             if not by:
                 em.ruff_select.append(rule)
-        detail = {"enforced_by": by} if by else {}
+        detail = {"enforced_by": by} if by else {"partial_equivalent": partial} if tool == "trellis" and partial else {}
         if not by and tool == "eslint" and cfg.eslint_shared:
             detail = {"unresolved_shared_configs": cfg.eslint_shared[:5]}
         return ("enforced" if by else "enforceable", tool, rule, t.title, detail)

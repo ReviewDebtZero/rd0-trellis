@@ -182,7 +182,15 @@ def test_standard_equivalents_of_trellis_checks(tmp_path):
     got = _rules(tmp_path, "- Do not leave commented-out code.\n- Never add bare `# noqa` suppressions.\n",
                  **{"ruff.toml": '[lint]\nextend-select = ["ERA001", "PGH004"]\n'})
     assert got["commented-out-code"] == ("enforced", "equivalent:ERA001")
-    assert got["bare-suppression"] == ("enforced", "equivalent:PGH004")
+    assert got["bare-suppression"] == ("enforceable", "")
+    (item,) = [i for i in audit(str(tmp_path)).items if i.rule == "bare-suppression"]
+    assert item.detail == {"partial_equivalent": "PGH004"}
+    got = _rules(tmp_path, "- Never add bare `# noqa` suppressions.\n", **{
+        "ruff.toml": "", "package.json": "{}",
+        "eslint.config.js": "export default [comments.recommended, { rules: {"
+                            " '@eslint-community/eslint-comments/no-unlimited-disable': 'off',"
+                            " '@eslint-community/eslint-comments/require-description': 'error' } }];"})
+    assert got["bare-suppression"] == ("enforced", "equivalent:eslint-comments/require-description")
 
 
 def test_shared_eslint_configs_are_flagged(tmp_path):
