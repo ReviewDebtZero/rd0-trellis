@@ -69,9 +69,10 @@ export function Install() {
             <CopyLine command="trellis check --base origin/main" />
           </div>
           <p className="mt-4 text-[13px] leading-relaxed text-fg-dim">
-            <code className="text-fg">audit --write</code> saves the generated config, including{" "}
-            <code className="text-fg">trellis.toml</code> rules for house rules no linter covers. Each rule
-            carries the fix, so an agent can act on it:
+            <code className="text-fg">audit --write</code> saves the generated snippets to that folder.
+            Merge them into your linter config and a <code className="text-fg">trellis.toml</code> at the
+            repository root, which <code className="text-fg">scan</code> and{" "}
+            <code className="text-fg">check</code> read. Each rule carries the fix, so an agent can act on it:
           </p>
           <Frame className="mt-3" title="trellis.toml">
             <pre tabIndex={0} role="region" aria-label="trellis.toml example" className="overflow-x-auto px-3 py-3 font-mono text-[12.5px] leading-relaxed text-fg-dim">
