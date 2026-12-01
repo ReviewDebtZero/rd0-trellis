@@ -65,6 +65,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
           }}
         />
+        {/* Without JavaScript nothing scrolls into view, so show the end state. */}
+        <noscript>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.bar-grow{transform:translateY(-50%) scaleX(1)!important}.js-only{display:none!important}.nojs-only{display:inline!important}`}</style>
+        </noscript>
         {/* Loaded in the browser rather than at build time: no build-time fetch
             to Google that can hang or fail in CI. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

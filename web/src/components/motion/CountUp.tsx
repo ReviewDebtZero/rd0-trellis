@@ -10,6 +10,10 @@ import { useInView, usePrefersReducedMotion } from "@/lib/motion";
  * than stopping dead. The final value is always exact: the last frame assigns
  * `to` directly instead of relying on the interpolation landing on it.
  */
+function fmt(v: number, decimals: number) {
+  return v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
 export function CountUp({
   to,
   decimals = 0,
@@ -54,7 +58,8 @@ export function CountUp({
   return (
     <span ref={ref} className={className}>
       {prefix}
-      {v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+      <span className="js-only">{fmt(v, decimals)}</span>
+      <span className="nojs-only">{fmt(to, decimals)}</span>
       {suffix}
     </span>
   );

@@ -49,7 +49,10 @@ export function Typewriter({
   return (
     <span ref={ref} className={className}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>
+      <span aria-hidden className="nojs-only">
+        {text}
+      </span>
+      <span aria-hidden className="js-only">
         {shown}
         <span
           className={`ml-0.5 inline-block w-[0.55em] translate-y-[0.08em] bg-accent align-baseline ${

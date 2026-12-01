@@ -201,3 +201,8 @@ input[type="range"]::-moz-range-thumb {
   transition: background-size 220ms ease-out;
 }
 .link-draw:hover { background-size: 100% 1px; }
+
+/* Final values for visitors without JavaScript; layout.tsx's <noscript> swaps them in. */
+.nojs-only {
+  display: none;
+}
