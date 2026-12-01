@@ -134,3 +134,60 @@ def test_js_index_is_not_python_hint(tmp_path):
     (tmp_path / "AGENTS.md").write_text(f"- {line}\n")
     got = {i.text: i.rule for i in audit(str(tmp_path)).items}
     assert got[line] == "@typescript-eslint/no-explicit-any"
+
+
+def _rules(tmp_path, agents, **files):
+    (tmp_path / "AGENTS.md").write_text(agents)
+    for name, text in files.items():
+        f = tmp_path / name.replace("__", "/")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+    return {i.rule: (i.status, i.detail.get("enforced_by", "")) for i in audit(str(tmp_path)).items if i.rule}
+
+
+TS_RULES = "- Do not use `any`.\n- Never use `var`.\n- No nested ternaries.\n- Never use non-null assertions.\n"
+
+
+def test_eslint_presets_enforce_their_rules(tmp_path):
+    flat = "import tseslint from 'typescript-eslint';\nexport default tseslint.config(tseslint.configs.recommended);\n"
+    got = _rules(tmp_path, TS_RULES, **{"package.json": "{}", "eslint.config.mjs": flat})
+    assert got["@typescript-eslint/no-explicit-any"] == ("enforced", "eslint-preset")
+    assert got["no-var"] == ("enforced", "eslint-preset")
+    assert got["no-nested-ternary"] == ("enforceable", "")
+    assert got["@typescript-eslint/no-non-null-assertion"] == ("enforceable", "")
+    (tmp_path / "eslint.config.mjs").write_text(flat.replace("recommended", "strict") +
+                                                "// rules: { '@typescript-eslint/no-explicit-any': 'off' }\n")
+    got = {i.rule: i.status for i in audit(str(tmp_path)).items if i.rule}
+    assert got["@typescript-eslint/no-explicit-any"] == "enforceable"
+    assert got["@typescript-eslint/no-non-null-assertion"] == "enforced"
+
+
+def test_biome_oxlint_and_tsconfig(tmp_path):
+    biome = '{"$schema": "https://biomejs.dev/schemas/2.3.0/schema.json", "linter": {"rules": {"style": {"noNestedTernary": "error"}}}}'
+    got = _rules(tmp_path, TS_RULES + "- No unused variables.\n", **{"package.json": "{}", "biome.json": biome})
+    assert got["@typescript-eslint/no-explicit-any"] == ("enforced", "biome")
+    assert got["no-nested-ternary"] == ("enforced", "biome")
+    assert got["no-var"] == ("enforceable", "")  # not a Biome 2 default
+    assert got["@typescript-eslint/no-unused-vars"] == ("enforced", "biome")
+    (tmp_path / "biome.json").write_text('{"linter": {"rules": {"recommended": false}}}')
+    got = _rules(tmp_path, "- No `debugger` statements.\n- No unused variables.\n",
+                 **{".oxlintrc.json": '{"categories": {"correctness": "off"}}', "tsconfig.json": '{"compilerOptions": {"noUnusedLocals": true}}'})
+    assert got["no-debugger"] == ("enforceable", "")
+    assert got["@typescript-eslint/no-unused-vars"] == ("enforced", "tsconfig")
+    (tmp_path / ".oxlintrc.json").write_text("{}")
+    assert _rules(tmp_path, "- No `debugger` statements.\n")["no-debugger"] == ("enforced", "oxlint")
+
+
+def test_standard_equivalents_of_trellis_checks(tmp_path):
+    got = _rules(tmp_path, "- Do not leave commented-out code.\n- Never add bare `# noqa` suppressions.\n",
+                 **{"ruff.toml": '[lint]\nextend-select = ["ERA001", "PGH004"]\n'})
+    assert got["commented-out-code"] == ("enforced", "equivalent:ERA001")
+    assert got["bare-suppression"] == ("enforced", "equivalent:PGH004")
+
+
+def test_shared_eslint_configs_are_flagged(tmp_path):
+    (tmp_path / "package.json").write_text("{}")
+    (tmp_path / ".eslintrc.json").write_text('{"extends": ["airbnb", "@acme/eslint-config/base"]}')
+    (tmp_path / "AGENTS.md").write_text("- Never use `var`.\n")
+    (item,) = [i for i in audit(str(tmp_path)).items if i.rule]
+    assert item.status == "enforceable" and item.detail == {"unresolved_shared_configs": ["@acme/eslint-config", "airbnb"]}

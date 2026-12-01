@@ -40,6 +40,9 @@ INSTRUCTION_GLOBS = [
 ESLINT_FILES = re.compile(r"(^|/)(eslint\.config\.[cm]?[jt]s|\.eslintrc(\.(js|cjs|json|ya?ml))?|package\.json)$")
 RUFF_FILES = re.compile(r"(^|/)(ruff\.toml|\.ruff\.toml|pyproject\.toml)$")
 IMPORTLINTER_FILES = re.compile(r"(^|/)(\.importlinter|setup\.cfg|pyproject\.toml)$")
+BIOME_FILES = re.compile(r"(^|/)biome\.jsonc?$")
+OXLINT_FILES = re.compile(r"(^|/)\.?oxlintrc\.json$")
+TSCONFIG_FILES = re.compile(r"(^|/)tsconfig(\.[\w-]+)?\.json$")
 SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", "__pycache__", ".venv", "venv", "third_party"}
 MAX_DEPTH = 4
 
@@ -164,6 +167,37 @@ PROTECT = re.compile(
     r"`([^`]*/[^`]*|[^`\s]+\.\w{1,6})`",
     re.IGNORECASE,
 )
+
+# Rules a preset turns on, read from the presets themselves (@eslint/js 9, typescript-eslint 8, Biome 1.9 and 2.6
+# defaults, oxlint 1.x default correctness set). Only the rules the CATALOG maps to are listed.
+_TS_REC = {"@typescript-eslint/no-explicit-any", "@typescript-eslint/ban-ts-comment", "no-var", "prefer-const",
+           "@typescript-eslint/no-unused-vars"}
+_TS = r"(?:tseslint|tsEslint|tsEsLint|typescriptEslint|tsPlugin|typescriptEslintPlugin|ts)"
+ESLINT_PRESETS = [
+    (re.compile(r"eslint:recommended|\b(?:js|eslint|eslintJs|pluginJs|jsPlugin)\.configs\.recommended"),
+     {"no-debugger", "no-unused-vars"}),
+    (re.compile(r"plugin:@typescript-eslint/(?:recommended|strict|all)|next/typescript|\b" + _TS
+                + r"\.configs\.(?:\[?[\"'])?(?:recommended|strict|all)"), _TS_REC),
+    (re.compile(r"plugin:@typescript-eslint/(?:strict|all)|\b" + _TS + r"\.configs\.(?:\[?[\"'])?(?:strict|all)"),
+     {"@typescript-eslint/no-non-null-assertion"}),
+    (re.compile(r"plugin:@typescript-eslint/eslint-recommended|\b" + _TS + r"\.configs\.(?:eslintRecommended|stylistic)"),
+     {"no-var", "prefer-const"}),
+    (re.compile(r"(?:plugin:|@eslint-community/)?eslint-comments/recommended|eslintComments\.recommended"),
+     {"eslint-comments/no-unlimited-disable"}),
+]
+# Shareable configs trellis can't see inside: a rule they enable shows up as unenforced.
+ESLINT_SHARED = re.compile(r"""["'](?!eslint-config-(?:next|prettier)\b)((?:@[\w.-]+/)?eslint-config(?:-[\w.-]+)?|"""
+                           r"""airbnb[\w/-]*|standard|xo)(?:/[\w.-]+)?["']""")
+BIOME_NAMES = {
+    "@typescript-eslint/no-explicit-any": "noExplicitAny", "@typescript-eslint/ban-ts-comment": "noTsIgnore",
+    "@typescript-eslint/no-non-null-assertion": "noNonNullAssertion", "no-var": "noVar", "prefer-const": "useConst",
+    "eqeqeq": "noDoubleEquals", "no-eval": "noGlobalEval", "no-debugger": "noDebugger", "no-console": "noConsole",
+    "import/no-default-export": "noDefaultExport", "no-nested-ternary": "noNestedTernary",
+    "@typescript-eslint/no-unused-vars": "noUnusedVariables", "TSEnumDeclaration": "noEnum",
+}
+_BIOME_BOTH = {"noExplicitAny", "noDebugger", "noGlobalEval", "noDoubleEquals", "useConst", "noNonNullAssertion"}
+BIOME_DEFAULTS = {"1": _BIOME_BOTH | {"noVar"}, "2": _BIOME_BOTH | {"noUnusedVariables", "noTsIgnore"}, "": _BIOME_BOTH}
+OXLINT_DEFAULTS = {"no-debugger", "no-eval", "no-unused-vars"}
 
 ESLINT_MAP_PY = {"todo": ("ruff", "FIX002"), "unused": ("ruff", "F401")}
 ESLINT_MAP_JS = {"todo": ("eslint", "no-warning-comments"), "unused": ("eslint", "@typescript-eslint/no-unused-vars")}
@@ -341,6 +375,13 @@ class Configs:
     trellis_in_ci: bool = False
     trellis_levels: dict = field(default_factory=dict)
     langs: list = field(default_factory=list)
+    eslint_presets: set = field(default_factory=set)
+    eslint_shared: list = field(default_factory=list)
+    biome: str | None = None  # None: no Biome; else the major version if known ("1", "2" or "")
+    biome_text: str = ""
+    oxlint: bool = False
+    oxlint_text: str = ""
+    ts_unused: bool = False
 
     def ruff_on(self, code: str) -> bool:
         if not self.has_ruff:
@@ -350,14 +391,73 @@ class Configs:
         return any(s == "ALL" or code.startswith(s) for s in self.ruff_select)
 
 
-def _eslint_on(text: str, rule: str) -> bool:
-    """True if `rule` is configured at a level other than off/0. A bare mention (e.g. an AST selector) counts."""
+def _eslint_state(text: str, rule: str) -> bool | None:
+    """True if `rule` is configured at a level other than off/0, False if only turned off, None if never keyed."""
     keyed = False
     for m in re.finditer(rf"""["']?{re.escape(rule)}["']?\s*:\s*\[?\s*(["']?)([\w-]+)\1""", text):
         keyed = True
         if m.group(2) not in ("off", "0"):
             return True
-    return not keyed and rule in text
+    return False if keyed else None
+
+
+def _eslint_on(text: str, rule: str) -> bool:
+    """True if `rule` is configured at a level other than off/0. A bare mention (e.g. an AST selector) counts."""
+    state = _eslint_state(text, rule)
+    return state if state is not None else rule in text
+
+
+def _level(text: str, key: str) -> bool | None:
+    """Biome/oxlint JSON: `"key": "error"` or `"key": {"level": "warn"}` or `"key": ["deny"]`."""
+    m = re.search(rf'"{key}"' + r'\s*:\s*(?:\{[^}]*?"level"\s*:\s*|\[\s*)?"(\w+)"', text)
+    return None if not m else m.group(1) not in ("off", "allow")
+
+
+def js_enforcer(cfg: Configs, rule: str) -> str:
+    """What enforces an ESLint-catalog `rule` in this repo: eslint, eslint-preset, biome, oxlint, tsconfig, or ''."""
+    names = [rule, "no-unused-vars"] if rule == "@typescript-eslint/no-unused-vars" else [rule]
+    states = [_eslint_state(cfg.eslint, n) for n in names]
+    if rule == "TSEnumDeclaration":
+        states = [rule in cfg.eslint or None]
+    if True in states:
+        return "eslint"
+    if None in states and any(n in cfg.eslint_presets for n, st in zip(names, states) if st is None):
+        return "eslint-preset"
+    b = BIOME_NAMES.get(rule)
+    if cfg.biome is not None and b:
+        st = _level(cfg.biome_text, b)
+        if st is None and b == "noConsole":
+            st = _level(cfg.biome_text, "noConsoleLog")
+        if st or (st is None and not re.search(r'"recommended"\s*:\s*false', cfg.biome_text)
+                  and (b in BIOME_DEFAULTS[cfg.biome] or re.search(r'"all"\s*:\s*true', cfg.biome_text))):
+            return "biome"
+    if cfg.oxlint and rule != "TSEnumDeclaration":
+        short = rule.split("/")[-1]
+        st = _level(cfg.oxlint_text, r"(?:[\w@-]+/)?" + re.escape(short))
+        if st or (st is None and short in OXLINT_DEFAULTS
+                  and not re.search(r'"correctness"\s*:\s*"(?:off|allow)"', cfg.oxlint_text)):
+            return "oxlint"
+    if rule == "@typescript-eslint/no-unused-vars" and cfg.ts_unused:
+        return "tsconfig"
+    return ""
+
+
+# Standard-tool rules that do what a trellis built-in does.
+TRELLIS_EQUIVALENTS = {
+    "bare-suppression": (["eslint-comments/no-unlimited-disable", "eslint-comments/require-description"],
+                         ["PGH004"]),
+    "commented-out-code": (["no-commented-code", "no-commented-out-code"], ["ERA001"]),
+}
+
+
+def trellis_equivalent(cfg: Configs, rule: str) -> str:
+    js, py = TRELLIS_EQUIVALENTS.get(rule, ([], []))
+    for r in js:
+        if re.search(rf"""[/"']{re.escape(r)}["']\s*:""", cfg.eslint) and _eslint_on(cfg.eslint, r):
+            return r
+        if r in cfg.eslint_presets:
+            return r
+    return next((c for c in py if cfg.ruff_on(c)), "")
 
 
 def _ruff_from(d: dict, cfg: Configs):
@@ -411,8 +511,29 @@ def read_configs(paths: list, read) -> Configs:
                 cfg.importlinter += "\n" + t
         if os.path.basename(p) in ("trellis.toml", ".trellis.toml"):
             cfg.trellis += "\n" + (read(p) or "")
+        if BIOME_FILES.search(p):
+            t = read(p) or ""
+            cfg.biome_text += "\n" + t
+            m = re.search(r"biomejs\.dev/schemas/(\d)\.", t)
+            cfg.biome = m.group(1) if m else (cfg.biome or "")
+        if OXLINT_FILES.search(p):
+            cfg.oxlint = True
+            cfg.oxlint_text += "\n" + (read(p) or "")
+        if TSCONFIG_FILES.search(p) and re.search(r'"noUnusedLocals"\s*:\s*true', read(p) or ""):
+            cfg.ts_unused = True
+        if os.path.basename(p) == "package.json":
+            t = read(p) or ""
+            m = re.search(r'"@biomejs/biome"\s*:\s*"[^\d"]*(\d)', t)
+            if m and not cfg.biome:
+                cfg.biome = m.group(1)
+            if re.search(r'"oxlint"\s*:', t):
+                cfg.oxlint = True
         if p.startswith(".github/workflows/"):
             t = read(p) or ""
+            if re.search(r"\bbiome (?:ci|check|lint)\b", t) and cfg.biome is None:
+                cfg.biome = ""
+            if re.search(r"\boxlint\b", t):
+                cfg.oxlint = True
             if "rd0-trellis" in t or "rd0_trellis" in t:
                 cfg.trellis_in_ci = True
             if "ruff" in t and not cfg.has_ruff:
@@ -428,6 +549,10 @@ def read_configs(paths: list, read) -> Configs:
             break
     if cfg.has_ruff and not ruff_config_found:
         cfg.ruff_select += RUFF_DEFAULT
+    for rx, rules in ESLINT_PRESETS:
+        if rx.search(cfg.eslint):
+            cfg.eslint_presets |= rules
+    cfg.eslint_shared = sorted({m.group(1) for m in ESLINT_SHARED.finditer(cfg.eslint)})
     return cfg
 
 
@@ -576,22 +701,26 @@ def classify(text: str, cfg: Configs, em: _Emitter) -> tuple:
             lang = "py" if langs == ["py"] else "js"
             tool, rule = (ESLINT_MAP_PY if lang == "py" else ESLINT_MAP_JS)[rule]
         if tool == "trellis":
-            enforced = cfg.trellis_in_ci and cfg.trellis_levels.get(rule) != "off"
-            if not enforced:
+            by = "trellis" if cfg.trellis_in_ci and cfg.trellis_levels.get(rule) != "off" else ""
+            by = by or ("equivalent:" + trellis_equivalent(cfg, rule) if trellis_equivalent(cfg, rule) else "")
+            if not by:
                 em.trellis_builtins.add(rule)
         elif tool == "eslint":
             needle = "TSEnumDeclaration" if t.key.endswith(":enum") else rule
-            enforced = _eslint_on(cfg.eslint, needle)
-            if not enforced:
+            by = js_enforcer(cfg, needle)
+            if not by:
                 if t.key.endswith(":enum"):
                     em.eslint_syntax.append({"selector": "TSEnumDeclaration", "message": text[:200]})
                 else:
                     em.eslint_rules[rule] = "error"
         else:
-            enforced = cfg.ruff_on(rule)
-            if not enforced:
+            by = "ruff" if cfg.ruff_on(rule) else ""
+            if not by:
                 em.ruff_select.append(rule)
-        return ("enforced" if enforced else "enforceable", tool, rule, t.title, {})
+        detail = {"enforced_by": by} if by else {}
+        if not by and tool == "eslint" and cfg.eslint_shared:
+            detail = {"unresolved_shared_configs": cfg.eslint_shared[:5]}
+        return ("enforced" if by else "enforceable", tool, rule, t.title, detail)
 
     m = INSTEAD.search(text)
     if m:

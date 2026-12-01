@@ -1,0 +1,16 @@
+{
+  "repos": 761,
+  "status_moves": {
+    "enforceable->enforced": 87
+  },
+  "newly_enforced_by": {
+    "eslint/biome": 36,
+    "eslint/eslint-preset": 16,
+    "eslint/oxlint": 13,
+    "eslint/tsconfig": 8,
+    "trellis/equivalent:PGH004": 7,
+    "eslint/eslint": 4,
+    "trellis/equivalent:ERA001": 2,
+    "trellis/equivalent:eslint-comments/no-unlimited-disable": 1
+  }
+}
