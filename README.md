@@ -99,7 +99,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: ReviewDebtZero/rd0-trellis@main
+      - uses: ReviewDebtZero/rd0-trellis@v0.1.1
 ```
 
 That's it. Trellis posts one comment, edits it when the PR changes, and stays silent on clean PRs. Built-in
