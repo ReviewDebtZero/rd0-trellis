@@ -21,7 +21,7 @@ reviewing the same mistake twice.
 - [x] `trellis check`: net-count ratchet, `error` rules fail only when they get worse, remaining debt.
 - [x] GitHub Action: one comment, edited in place, silent when clean, config from the base branch.
 - [x] Tests on Python 3.9 and 3.13, ruff, build, `twine check`, CLI smoke test in CI.
-- [ ] Publish 0.1.0 to PyPI (Trusted Publishing; see `.github/workflows/release.yml` for the one-time setup).
+- [x] Publish 0.1.0 to PyPI (Trusted Publishing; see `.github/workflows/release.yml` for the one-time setup).
 - [ ] Run the Action on a real repository and link a live comment from the README.
 
 ## 3. Evaluation (next PR)
