@@ -37,7 +37,7 @@ Python (2,120 PRs; 10.1% of added lines undone):
 |---|---|---:|---|
 | Trellis line checks (baseline) | 1.02 [0.68, 1.48] | 8.0 | no |
 | Ruff defaults (baseline) | 1.02 [0.85, 1.20] | 28.0 | no |
-| SlopCodeBench Ruff codes | 1.00 [0.93, 1.08] | 27.5 | no |
+| SlopCodeBench Ruff codes | 1.00 [0.93, 1.08] | 27.4 | no |
 
 slopgate (A5, P2) is still running on the seeded half of the PRs; its rows will be added here.
 

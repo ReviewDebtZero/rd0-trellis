@@ -1,0 +1,123 @@
+"""Numbers and tables for the negative-result paper, from research/results/lint_slop_v1*.json.
+
+Usage: python make_numbers.py   (writes generated/numbers.tex, generated/tab_main.tex, generated/tab_sens.tex)
+"""
+
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+R = HERE.parent.parent / "results"
+full = json.loads((R / "lint_slop_v1.json").read_text())
+halfp = R / "lint_slop_v1_half.json"
+half = json.loads(halfp.read_text()) if halfp.exists() else None
+GEN = HERE / "generated"
+GEN.mkdir(exist_ok=True)
+ROMAN = {
+    "A1": "Aone",
+    "A2": "Atwo",
+    "A3": "Athree",
+    "A4": "Afour",
+    "A5": "Afive",
+    "P1": "Pone",
+    "P2": "Ptwo",
+    "B1": "Bone",
+    "B2": "Btwo",
+    "B3js": "Bthreejs",
+    "B3py": "Bthreepy",
+}
+SHORT = {
+    "A1": "anti-slop",
+    "A2": "Cloudflare oxlint-config",
+    "A3": "Factory rules",
+    "A4": "ai-guard",
+    "A5": "slopgate",
+    "P1": "SlopCodeBench Ruff codes",
+    "P2": "slopgate",
+    "B1": "Stock ESLint recommended",
+    "B2": "Ruff defaults",
+    "B3js": "Trellis line checks",
+    "B3py": "Trellis line checks",
+}
+
+
+def n(x):
+    return f"{x:,}".replace(",", "{,}")
+
+
+def ci(c):
+    return f"[{c[0]:.2f}, {c[1]:.2f}]"
+
+
+macros = {
+    "nPRs": n(full["prs"]),
+    "nMerged": n(full["merged"]),
+    "nVersions": n(full["file_versions"]),
+    "fetchedShare": f"{full['fetched_share'] * 100:.1f}\\%",
+}
+packs = {}
+for lg, L in full["languages"].items():
+    macros[f"nPRs{lg}"] = n(L["prs"])
+    macros[f"nUnits{lg}"] = n(L["units"])
+    macros[f"baseUndone{lg}"] = f"{L['base_undone'] * 100:.1f}\\%"
+    for k, m in L["packs"].items():
+        packs[k] = (lg, m, "full")
+if half:
+    for lg, L in half["languages"].items():
+        for k in ("A5", "P2"):
+            if k in L["packs"]:
+                packs[k] = (lg, L["packs"][k], "half")
+        for k in ("B1", "B2"):
+            if k in L["packs"]:
+                packs[k + "half"] = (lg, L["packs"][k], "half")
+for k, (lg, m, src) in packs.items():
+    r = ROMAN.get(k, ROMAN.get(k.replace("half", ""), k) + "half")
+    macros[f"oe{r}"] = f"{m['oe']:.2f}"
+    macros[f"oeci{r}"] = ci(m["oe_ci"])
+    macros[f"fa{r}"] = f"{m['false_alarms_per_100_prs']:.1f}"
+    macros[f"flagprs{r}"] = (
+        f"{m['flagged_prs'] / (full if src == 'full' else half)['languages'][lg]['prs'] * 100:.0f}\\%"
+    )
+    if m.get("oe_minus_stock_ci"):
+        macros[f"dstock{r}"] = ci(m["oe_minus_stock_ci"])
+anti = [m for k, (lg, m, s) in packs.items() if k in ("A1", "A2", "A3", "A4", "A5", "P1", "P2")]
+allp = [m for k, (lg, m, s) in packs.items() if not k.endswith("half")]
+macros["oeAntiMin"] = f"{min(m['oe'] for m in anti):.2f}"
+macros["oeAntiMax"] = f"{max(m['oe'] for m in anti):.2f}"
+macros["faMin"] = f"{min(m['false_alarms_per_100_prs'] for m in allp):.0f}"
+macros["faMax"] = f"{max(m['false_alarms_per_100_prs'] for m in allp):.0f}"
+rules = [
+    (k, rk, rm) for lg, L in full["languages"].items() for k, m in L["packs"].items() for rk, rm in m["rules"].items()
+]
+macros["nRulePairs"] = n(len(rules))
+macros["nRulePass"] = n(sum(1 for _, _, rm in rules if rm.get("passes")))
+(GEN / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
+
+rows = []
+for lg, title in (("js", "JavaScript / TypeScript"), ("py", "Python")):
+    rows.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{title}}}}}\\\\")
+    ks = sorted(
+        (k for k, (plg, m, s) in packs.items() if plg == lg and not k.endswith("half")),
+        key=lambda k: -packs[k][1]["oe"],
+    )
+    for k in ks:
+        m, s = packs[k][1], packs[k][2]
+        tag = k if k[0] in "AP" else f"{k[:2]} (base)"
+        star = "$^\\dagger$" if s == "half" else ""
+        rows.append(
+            f"{SHORT[k]}{star} & {tag} & {m['oe']:.2f} {ci(m['oe_ci'])} & {m['false_alarms_per_100_prs']:.1f}\\\\"
+        )
+(GEN / "tab_main.tex").write_text("\n".join(rows) + "\n")
+
+srows = []
+for k, (_lg, m, _s) in sorted(packs.items(), key=lambda x: (x[1][0], x[0])):
+    if k.endswith("half"):
+        continue
+    sv = m.get("sensitivity") or {}
+    s1, s2 = sv.get("S1_removed_after_merge"), sv.get("S2_review_loose")
+    if not s1 and not s2:
+        continue
+    f = lambda x: f"{x['oe']:.2f} {ci(x['oe_ci'])}" if x and x.get("oe") is not None else "--"  # noqa: E731
+    srows.append(f"{SHORT[k]} & {k[:2] if k[0] == 'B' else k} & {f(s1)} & {f(s2)}\\\\")
+(GEN / "tab_sens.tex").write_text("\n".join(srows) + "\n")
+print(len(macros), "macros")
