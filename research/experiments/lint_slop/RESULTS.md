@@ -53,10 +53,11 @@ Both checks were written into `PREREG.md` before their data was fetched. Full ro
   1.64 [1.31, 2.01]; SlopCodeBench's codes 1.12 [1.02, 1.25].
 - **Review comments on flagged lines.** Inline review comments are rare: 1.8 per 10,000 added JS/TS lines, 2.0 in
   Python. Strict join: stock ESLint 2.93 [1.61, 4.39] (44 commented lines), anti-slop 1.56 [1.10, 2.09] (76),
-  Cloudflare 1.51 [0.99, 2.08] (62), Factory 2.89 [1.62, 4.39] (17). S2, the looser join, gives the same order with
-  wider intervals.
+  Cloudflare 1.51 [0.99, 2.08] (62), Factory 2.89 [1.62, 4.39] (17). S2, the looser join: Factory 1.76
+  [1.14, 2.49], stock 1.54 [0.92, 2.22], anti-slop 1.31 [1.02, 1.60], Cloudflare 1.06 [0.80, 1.37].
 - **No change to the verdict.** False alarms do not depend on which outcome is used, so no pack passes under any of
-  the three outcomes. Stock ESLint is at or above every anti-slop pack on all three.
+  the three outcomes. No anti-slop pack's interval sits above stock ESLint's on any outcome; on S1 (ai-guard) and S2
+  (Factory) one pack's point estimate is higher, with overlapping intervals.
 
 ## What this means
 
