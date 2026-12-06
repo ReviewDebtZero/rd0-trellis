@@ -141,6 +141,18 @@ changed, not whether running them in the loop prevents slop. Within those limits
 agent PRs, current anti-slop packs add no signal over a stock linter, and their flags are too dense to gate on.
 Pack authors should report O/E against a size-matched baseline and stock ESLint on public PR data, as we do here.
 
+\textbf{Threats.} \emph{Sample:} we keep only PRs with at least two commits, since a single-commit PR cannot undo
+its own lines; results may not hold for one-shot PRs. \emph{Outcome:} lines that a later commit reformats count
+as undone, which favours packs that flag style. S1 drops the \headGone{} of files that were deleted or renamed
+after merge, and inline review comments are too rare (about 2 per 10,000 lines) for tight intervals.
+\emph{Setup:} we lint each file alone, so type-aware and cross-file rules are off for every pack, stock or not;
+Cloudflare's type-aware rules were off and slopgate ran on half the PRs, as logged in the pre-registration.
+\emph{Many tests:} we report one pre-registered verdict per pack; the per-rule results are exploratory.
+
+\textbf{Implications.} For pack authors: compare against stock ESLint or Ruff on the same PRs, not against no
+linter. For teams: a stock linter already carries most of the signal these packs offer, and every pack, stock
+included, is too noisy to block merges on as is; a ratchet that fails only on new findings is the safer use.
+
 \section{Related Work}
 SlopCodeBench measures erosion and verbosity of agent code across iterative tasks~\cite{orlanski2026slopcodebench},
 and Gandhi et al.\ track slop metrics over long trajectories~\cite{gandhi2026slop}. Static analysers have been run
