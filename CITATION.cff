@@ -5,6 +5,6 @@ type: software
 authors:
   - family-names: Jain
     given-names: Harshul
-repository-code: "https://github.com/harshuljain13/rd0-trellis"
-version: "0.1.0"
+repository-code: "https://github.com/ReviewDebtZero/rd0-trellis"
+version: "0.1.1"
 license: MIT

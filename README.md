@@ -99,7 +99,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: harshuljain13/rd0-trellis@main
+      - uses: ReviewDebtZero/rd0-trellis@v0.1.1
 ```
 
 That's it. Trellis posts one comment, edits it when the PR changes, and stays silent on clean PRs. Built-in
@@ -221,8 +221,8 @@ Dev: `pip install -e "./packages/rd0-trellis[dev]"` then `cd packages/rd0-trelli
 @software{trellis_2026,
   author   = {Jain, Harshul},
   title    = {Trellis: Turning Agent Instructions and Repeat Review Corrections into CI Checks},
-  url      = {https://github.com/harshuljain13/rd0-trellis},
-  version  = {0.1.0},
+  url      = {https://github.com/ReviewDebtZero/rd0-trellis},
+  version  = {0.1.1},
   year     = {2026},
   license  = {MIT}
 }
