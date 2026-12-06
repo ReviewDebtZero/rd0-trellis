@@ -1,0 +1,128 @@
+# Pre-registration: does lint catch slop?
+
+Written and committed before any lint pack was run on the study data. Changes after the first run go in
+"Deviations" at the end, with the date and the reason. Nothing in the results may be described without its
+deviation.
+
+## Question
+
+When an anti-slop lint rule flags a line that a coding agent added in a real pull request, is that line
+removed or changed later in the same pull request more often than other added lines in pull requests of the
+same size? Is it more often than lines flagged by stock linter configs? And how often does a pack flag a merged
+pull request where nothing it flagged was touched again (a false alarm)?
+
+## Why this is open (prior-art scan, December 2026)
+
+Each anti-slop tool publishes its own precision on its own sample (eslint-plugin-ai-guard, slopgate, FixMySlop,
+agent-roast, cheatguard). Discipline (orieg.github.io/discipline) measures the precision of its own gates on merged
+agent pull requests. Static-analysis studies on AIDev (arXiv 2601.20109, SonarQube; DOI 10.1145/3805760.3814886,
+Pylint and Bandit) count issues but use no anti-slop rules and do not check whether flagged lines were fixed. We
+found no study that runs several anti-slop packs on the same real agent pull requests against what the pull
+request later undid.
+
+## Data
+
+- AIDev on Hugging Face (`hao-li/AIDev`), revision `b8dc67df93e7c11f6f20c84129db7232eb1ec253` (main, last
+  modified 2026-10-21): `pull_request`, `pr_commits`, `pr_commit_details`, `pr_review_comments`.
+- Sample: the same procedure as `eval_v1/eval_scan.py --sample 12000`: pull requests with 2 or more commits,
+  shuffled with `random.Random(0)`, first 12,000. On this revision that gives 12,000 pull requests, 8,213 merged.
+  (The earlier `scan_v1.json` run used an older download and has 11,996 and 8,211; its numbers are not reused.)
+- Files: every (pull request, commit, file) row whose file ends in `.ts .tsx .mts .cts .js .jsx .mjs .cjs` (JS/TS)
+  or `.py` (Python) and whose status is not `removed`. Each file is fetched at that commit from
+  `raw.githubusercontent.com` (free, no API quota). Before writing this, only file counts and a 400-file fetch
+  test were run (97% found); no lint output and no outcomes were looked at.
+- Skipped: files over 1 MB, files with any line over 1,000 characters (minified or generated), and paths Trellis
+  skips by default (`paths.is_skipped`, e.g. `node_modules/`, `dist/`, lock files). Fetch failures are counted and
+  reported.
+
+## Unit and outcome
+
+- Unit: a distinct non-blank added line text (whitespace-stripped) per file per pull request, as in
+  `eval_scan.py`.
+- Flagged by a pack: a finding whose start line is a line that the same commit added, in the version of the file at
+  that commit. Only the start line of a multi-line finding counts.
+- Undone (primary outcome): the pull request removes that text from the file at least as many times as it adds
+  it (`undone_line` in `eval_scan.py`). This is a proxy: an undone line was changed by the agent, a reviewer or CI;
+  it is not proof the line was slop.
+- Review comment (secondary outcome): a human (`user_type == "User"`) inline review comment in
+  `pr_review_comments` on the same pull request and path whose commented line (last line of `diff_hunk`, starting
+  with `+`) has the same stripped text.
+
+## Packs (all pinned; licences checked; nothing vendored into this repository)
+
+| Id | Pack | Version | Runner | Licence |
+|---|---|---|---|---|
+| A1 | dmmulroy/anti-slop, 18 generic rules + `oxc/no-accumulating-spread` (Effect rules off) | git `63dbb09` | oxlint 1.78.0 + @oxlint/plugins 1.78.0 | MIT |
+| A2 | @cloudflare/oxlint-config | 0.2.0 | oxlint 1.96.0, type-aware rules off | Apache-2.0 |
+| A3 | @factory/eslint-plugin, the 12 `@factory/*` rules of `recommended` (without its airbnb, jest and prettier base) | 0.1.0 | ESLint 9.39.5 | MIT (npm) / Apache-2.0 (GitHub) |
+| A4 | eslint-plugin-ai-guard `flat/recommended` | 1.4.10 | ESLint 10.16.0 | MIT |
+| A5 | slopgate, default confidence (high) | 1.0.4 | its CLI | MIT |
+| P1 | SlopCodeBench's Ruff selection (76 codes, `packs/scb_ruff_select.txt`) | git `de70a47` | Ruff 0.17.6 | MIT |
+| P2 | slopgate Python rules | 1.0.4 | its CLI | MIT |
+
+Baselines:
+
+| Id | Baseline |
+|---|---|
+| B0 | PR size: the undone rate of all units in the same language and size bin |
+| B1 | Stock ESLint: `@eslint/js` 10.0.1 recommended + typescript-eslint 8.74.0 recommended, ESLint 10.16.0 |
+| B2 | Ruff 0.17.6 defaults (`ruff check --isolated`) |
+| B3 | Trellis 0.1.1 line checks (`line_rules(Config())`), scored on the same units, re-run on this revision |
+| B4 | Claude Haiku (`results/llm_v1.json`, 862 pull requests, older download). Not re-run: no paid API calls. Quoted as context only, on overlapping pull request ids. |
+
+Files are linted one at a time, without the project's dependencies or tsconfig. So type-aware rules and import
+resolution do not run. This is the same for every pack.
+
+FixMySlop and agent-roast are not included as packs. FixMySlop is a scanner with an LLM mode, and agent-roast
+judges whole commits rather than lines. They are cited only.
+
+## Size bins (fixed now)
+
+Total added lines in the pull request, over all files and commits: 1–50, 51–200, 201–1,000, over 1,000.
+
+## Metrics, per pack and language
+
+- Flags per 100 pull requests in that language (pull requests with at least one fetched file in it).
+- Undone rate of flagged units, with a Wilson 95% interval.
+- O/E: observed undone flagged units divided by expected, where expected = sum over bins of (flagged units in
+  bin x B0 undone rate in bin). 95% interval from 1,000 bootstrap resamples of pull requests (seed 0).
+- False alarms per 100 pull requests: merged pull requests with at least one flagged unit and none undone, per
+  100 pull requests in that language.
+- Review-comment O/E, same construction, using the review-comment outcome.
+- Everything also reported per size bin.
+
+## Pass bar (fixed now)
+
+A pack catches slop on this outcome if both hold:
+
+1. O/E is at least 1.5 and the lower end of its 95% interval is above 1.0.
+2. At most 3 false alarms per 100 pull requests in that language (the same limit as Trellis's built-in checks).
+
+H1: at least one anti-slop pack (A1–A5, P1, P2) passes.
+H2: an anti-slop pack's O/E is higher than the stock baseline for its language (B1 for JS/TS, B2 for Python):
+the bootstrap 95% interval of the difference excludes 0.
+
+Per-rule results (rules with at least 30 flagged units) use the same bar but are exploratory. A rule that passes
+is a lead for later work, not a headline.
+
+## Kill criteria (fixed now)
+
+- K1: if fewer than 60% of the file versions can be fetched, stop and report. The sample would not be
+  representative.
+- K2: a pack that produces output for fewer than 90% of its files is reported as "not evaluable". Its config is
+  not tuned to make it run.
+- K3: if no pack passes the bar, the headline is negative: "on this outcome, the anti-slop packs we tested do not
+  flag lines that get undone more often than size alone predicts". No rules are picked after the fact to make a
+  positive headline.
+- K4: if linting all files would take more than 24 hours of CPU time, run a seeded half of the pull requests
+  (`random.Random(1)`), decided now, and say so.
+- No pack configuration changes after the first look at outcomes. Bugs in our scoring code may be fixed; each
+  fix is logged below.
+
+## Compute
+
+CPU only. No GPU and no paid API calls. File fetches use public raw URLs.
+
+## Deviations
+
+None yet.
