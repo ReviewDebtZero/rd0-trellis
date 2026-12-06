@@ -125,4 +125,11 @@ CPU only. No GPU and no paid API calls. File fetches use public raw URLs.
 
 ## Deviations
 
-None yet.
+All logged before any outcome was computed.
+
+1. 2026-12-06, harness fix. A dry run of `lint.py` on 60 pull requests (no scoring) showed that ESLint and
+   oxlint report "unused eslint-disable directive" messages without a rule id. `lint.py` first counted these as
+   parse errors. They are now ignored: they are neither parse errors nor findings of a pack rule.
+2. 2026-12-06, Haiku (B4). `results/llm_v1.json` stores only aggregate numbers, not per-pull-request ids, so the
+   overlap comparison is not possible. B4 is quoted as aggregate context only.
+3. 2026-12-06, P1. Ruff 0.17.6 ignores the `DOC` selector without `--preview`, so P1 runs 75 of its 76 codes.

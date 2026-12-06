@@ -61,18 +61,18 @@ def parse(kind, out, base=""):
         for f in d:
             r = res[os.path.relpath(f["filePath"], ROOT)]
             for m in f["messages"]:
-                if m.get("fatal") or not m.get("ruleId"):
+                if m.get("fatal"):
                     r[0] = False
-                else:
+                elif m.get("ruleId"):  # rule-less messages are unused-directive reports, not findings
                     r[1].append([m["line"], m["ruleId"]])
     elif kind == "oxlint":
         for x in d.get("diagnostics", []):
             r = res[x["filename"]]
             line = x["labels"][0]["span"]["line"] if x.get("labels") else None
-            if not x.get("code") or line is None:
-                r[0] = False
-            else:
+            if x.get("code") and line is not None:
                 r[1].append([line, x["code"]])
+            elif not x.get("message", "").startswith("Unused eslint-disable directive"):
+                r[0] = False  # oxlint reports parse errors without a rule code
     elif kind == "ruff":
         for x in d:
             r = res[os.path.relpath(x["filename"], ROOT)]
