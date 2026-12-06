@@ -1,0 +1,240 @@
+"""Score every pack against the pre-registered outcome (PREREG.md) and write one JSON file.
+
+Usage: python score.py <prepared.pkl> <files dir> <lint dir> <out.json>
+"""
+
+import argparse
+import collections
+import json
+import pickle
+from pathlib import Path
+
+import numpy as np
+
+JS = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
+BINS = ["1-50", "51-200", "201-1000", ">1000"]
+PACKS = {  # id -> (language, source file, label)
+    "A1": ("js", "A1", "anti-slop (oxlint)"),
+    "A2": ("js", "A2", "@cloudflare/oxlint-config"),
+    "A3": ("js", "A3", "@factory/eslint-plugin rules"),
+    "A4": ("js", "A4", "eslint-plugin-ai-guard"),
+    "A5": ("js", "SG", "slopgate"),
+    "B1": ("js", "B1", "stock ESLint recommended"),
+    "B3js": ("js", None, "Trellis line checks"),
+    "P1": ("py", "P1", "SlopCodeBench Ruff codes"),
+    "P2": ("py", "SG", "slopgate"),
+    "B2": ("py", "B2", "Ruff defaults"),
+    "B3py": ("py", None, "Trellis line checks"),
+}
+STOCK = {"js": "B1", "py": "B2"}
+ANTI = {"A1", "A2", "A3", "A4", "A5", "P1", "P2"}
+
+
+def lang(path):
+    return "js" if path.endswith(JS) else "py" if path.endswith(".py") else None
+
+
+def binof(n):
+    return 0 if n <= 50 else 1 if n <= 200 else 2 if n <= 1000 else 3
+
+
+def wilson(k, n, z=1.96):
+    if not n:
+        return [0.0, 0.0]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return [round(c - h, 4), round(c + h, 4)]
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("prepared")
+ap.add_argument("files")
+ap.add_argument("lint")
+ap.add_argument("out")
+a = ap.parse_args()
+with open(a.prepared, "rb") as fh:
+    d = pickle.load(fh)
+status = json.loads((Path(a.files) / "status.json").read_text())
+pr, added, removed, versions = d["pr"], d["added"], d["removed"], d["versions"]
+ok_v = {tuple(k.split("|", 2)) for k, s in status.items() if s == "ok"}
+fetch = collections.Counter(str(status.get("|".join(k), "missing")) for k in versions)
+fetched_share = (fetch["ok"] + fetch["skip"]) / max(1, len(versions))
+
+
+def undone(pid, path, h):
+    ad = added.get((pid, path))
+    return bool(ad) and removed.get((pid, path), {}).get(h, 0) >= ad.get(h, 0) > 0
+
+
+units = {"js": collections.defaultdict(set), "py": collections.defaultdict(set)}
+for (pid, sha, path), lines in versions.items():
+    if (pid, sha, path) in ok_v:
+        units[lang(path)][pid].update((path, h) for h in lines.values())
+commented = d["commented"]
+out = {
+    "prs": len(pr),
+    "merged": sum(m["merged"] for m in pr.values()),
+    "file_versions": len(versions),
+    "fetch": dict(fetch),
+    "fetched_share": round(fetched_share, 4),
+    "K1_stop": fetched_share < 0.6,
+    "languages": {},
+}
+
+
+def score_language(lg, rng):
+    pids = sorted(units[lg])
+    N = len(pids)
+    ix = {p: i for i, p in enumerate(pids)}
+    binv = np.array([binof(pr[p]["size"]) for p in pids])
+    onehot = np.stack([(binv == k).astype(float) for k in range(4)])
+    merged = np.array([pr[p]["merged"] for p in pids])
+    b_n = np.array([len(units[lg][p]) for p in pids], float)
+    b_u = np.array([sum(undone(p, path, h) for path, h in units[lg][p]) for p in pids], float)
+    b_c = np.array([sum((p, path, h) in commented for path, h in units[lg][p]) for p in pids], float)
+    W = np.stack([np.bincount(rng.integers(0, N, N), minlength=N) for _ in range(1000)]).astype(float)
+    rate = lambda w, num: (w @ (onehot * num).T) / np.maximum(w @ (onehot * b_n).T, 1)  # noqa: E731
+    base_u_boot, base_c_boot = rate(W, b_u), rate(W, b_c)
+    one = np.ones((1, N))
+    base_u, base_c = rate(one, b_u)[0], rate(one, b_c)[0]
+    L = out["languages"][lg] = {
+        "prs": N,
+        "units": int(b_n.sum()),
+        "base_undone": round(b_u.sum() / b_n.sum(), 4),
+        "base_commented": round(b_c.sum() / b_n.sum(), 5),
+        "bins": {
+            BINS[k]: {
+                "prs": int((binv == k).sum()),
+                "units": int(b_n[binv == k].sum()),
+                "undone": round(float(base_u[k]), 4),
+                "commented": round(float(base_c[k]), 5),
+            }
+            for k in range(4)
+        },
+        "packs": {},
+    }
+
+    def metrics(us, boot=True):
+        f_n, f_u, f_c = np.zeros(N), np.zeros(N), np.zeros(N)
+        for p, path, h in us:
+            i = ix.get(p)
+            if i is None or (path, h) not in units[lg][p]:
+                continue
+            f_n[i] += 1
+            f_u[i] += undone(p, path, h)
+            f_c[i] += (p, path, h) in commented
+        n, u, c = f_n.sum(), f_u.sum(), f_c.sum()
+        exp_u = float((onehot @ f_n) @ base_u)
+        exp_c = float((onehot @ f_n) @ base_c)
+        fa = float(((f_n > 0) & (f_u == 0) & merged).sum()) / N * 100
+        m = {
+            "flagged_units": int(n),
+            "flagged_prs": int((f_n > 0).sum()),
+            "flags_per_100_prs": round(n / N * 100, 2),
+            "undone": round(u / n, 4) if n else None,
+            "undone_ci": wilson(int(u), int(n)),
+            "oe": round(u / exp_u, 3) if exp_u else None,
+            "false_alarms_per_100_prs": round(fa, 2),
+            "commented": round(c / n, 5) if n else None,
+            "review_oe": round(c / exp_c, 3) if exp_c else None,
+            "bins": {
+                BINS[k]: {
+                    "flagged": int(f_n[binv == k].sum()),
+                    "undone": round(f_u[binv == k].sum() / f_n[binv == k].sum(), 4) if f_n[binv == k].sum() else None,
+                    "base": round(float(base_u[k]), 4),
+                }
+                for k in range(4)
+            },
+        }
+        bo = None
+        if boot and n:
+            e = ((W @ (onehot * f_n).T) * base_u_boot).sum(1)
+            bo = (W @ f_u) / np.maximum(e, 1e-9)
+            m["oe_ci"] = [round(float(np.percentile(bo, 2.5)), 3), round(float(np.percentile(bo, 97.5)), 3)]
+            ec = ((W @ (onehot * f_n).T) * base_c_boot).sum(1)
+            bc = (W @ f_c) / np.maximum(ec, 1e-9)
+            m["review_oe_ci"] = [round(float(np.percentile(bc, 2.5)), 3), round(float(np.percentile(bc, 97.5)), 3)]
+            m["passes"] = bool(m["oe"] >= 1.5 and m["oe_ci"][0] > 1.0 and fa <= 3)
+        return m, bo
+
+    boots = {}
+    for pk, (plg, src, label) in PACKS.items():
+        if plg != lg:
+            continue
+        rules = collections.defaultdict(set)
+        files_n = ok_n = 0
+        if src is None:
+            for p, path, rule, h in d["trellis"]:
+                if lang(path) == lg:
+                    rules[rule].add((p, path, h))
+        else:
+            fp = Path(a.lint) / f"{src}.jsonl"
+            if not fp.exists():
+                continue
+            for line in fp.read_text().splitlines():
+                r = json.loads(line)
+                p, sha, path = r["file"].split("/", 2)
+                if lang(path) != lg:
+                    continue
+                files_n += 1
+                ok_n += r["ok"]
+                vl = versions.get((p, sha, path), {})
+                for ln, rule in r["findings"]:
+                    if ln in vl:
+                        rules[rule].add((p, path, vl[ln]))
+        allu = set().union(*rules.values()) if rules else set()
+        m, bo = metrics(allu)
+        boots[pk] = bo
+        m["label"] = label
+        if src == "SG":
+            st = json.loads((Path(a.lint) / "SG_stats.json").read_text())
+            m["parsed_share_all_languages"] = round(1 - st["parseErrors"] / max(1, st["files"]), 4)
+        elif src:
+            m["files"], m["parsed_share"] = files_n, round(ok_n / max(1, files_n), 4)
+        m["evaluable"] = m.get("parsed_share", m.get("parsed_share_all_languages", 1)) >= 0.9
+        m["rules"] = {}
+        for rule, us in sorted(rules.items()):
+            if len(us) >= 30:
+                rm, _ = metrics(us)
+                rm.pop("bins")
+                m["rules"][rule] = rm
+        L["packs"][pk] = m
+    for pk in L["packs"]:
+        if pk in ANTI and boots.get(pk) is not None and boots.get(STOCK[lg]) is not None:
+            diff = boots[pk] - boots[STOCK[lg]]
+            L["packs"][pk]["oe_minus_stock_ci"] = [
+                round(float(np.percentile(diff, 2.5)), 3),
+                round(float(np.percentile(diff, 97.5)), 3),
+            ]
+            L["packs"][pk]["beats_stock"] = bool(np.percentile(diff, 2.5) > 0)
+
+
+rng = np.random.default_rng(0)
+for lg in ("js", "py"):
+    score_language(lg, rng)
+
+out["H1_any_anti_slop_pack_passes"] = any(
+    m.get("passes") and m["evaluable"] for L in out["languages"].values() for k, m in L["packs"].items() if k in ANTI
+)
+Path(a.out).write_text(json.dumps(out, indent=1))
+print(
+    json.dumps(
+        {
+            lg: {
+                k: (
+                    m["flagged_units"],
+                    m["undone"],
+                    m["oe"],
+                    m.get("oe_ci"),
+                    m["false_alarms_per_100_prs"],
+                    m.get("passes"),
+                )
+                for k, m in L["packs"].items()
+            }
+            for lg, L in out["languages"].items()
+        },
+        indent=0,
+    )
+)
