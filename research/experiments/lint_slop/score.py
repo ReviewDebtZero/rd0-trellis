@@ -119,6 +119,12 @@ out = {
     "K1_stop": fetched_share < 0.6,
     "languages": {},
 }
+if a.head:
+    out["head"] = {
+        **json.loads((Path(a.head) / "meta.json").read_text()),
+        "repo_paths": len(head_status),
+        "status": dict(collections.Counter(str(v) for v in head_status.values())),
+    }
 
 
 def score_language(lg, rng):
@@ -170,6 +176,7 @@ def score_language(lg, rng):
         bo = (W @ fk) / np.maximum(((W @ (onehot * fn).T) * base_boot).sum(1), 1e-9)
         return {
             "units": int(fn.sum()),
+            "events": int(fk.sum()),
             "rate": round(float(fk.sum() / fn.sum()), 4),
             "oe": round(float(fk.sum()) / exp, 3) if exp else None,
             "oe_ci": [round(float(np.percentile(bo, 2.5)), 3), round(float(np.percentile(bo, 97.5)), 3)],
@@ -203,6 +210,7 @@ def score_language(lg, rng):
             "oe": round(u / exp_u, 3) if exp_u else None,
             "false_alarms_per_100_prs": round(fa, 2),
             "commented": round(c / n, 5) if n else None,
+            "commented_n": int(c),
             "review_oe": round(c / exp_c, 3) if exp_c else None,
             "bins": {
                 BINS[k]: {

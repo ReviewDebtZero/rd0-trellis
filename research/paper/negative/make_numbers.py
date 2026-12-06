@@ -55,11 +55,19 @@ macros = {
     "nVersions": n(full["file_versions"]),
     "fetchedShare": f"{full['fetched_share'] * 100:.1f}\\%",
 }
+if full.get("head"):
+    hs = full["head"]["status"]
+    macros["headPairs"] = n(full["head"]["repo_paths"])
+    macros["headGone"] = f"{hs.get('404', 0) / full['head']['repo_paths'] * 100:.0f}\\%"
+    macros["headDate"] = full["head"]["fetched"]
 packs = {}
 for lg, L in full["languages"].items():
     macros[f"nPRs{lg}"] = n(L["prs"])
     macros[f"nUnits{lg}"] = n(L["units"])
     macros[f"baseUndone{lg}"] = f"{L['base_undone'] * 100:.1f}\\%"
+    macros[f"sOneUnits{lg}"] = n(L["s1_units"])
+    macros[f"sOneBase{lg}"] = f"{L['s1_base_removed'] * 100:.1f}\\%"
+    macros[f"baseCommented{lg}"] = f"{L['base_commented'] * 1e4:.1f}"
     for k, m in L["packs"].items():
         packs[k] = (lg, m, "full")
 if half:
@@ -78,6 +86,14 @@ for k, (lg, m, src) in packs.items():
     macros[f"flagprs{r}"] = (
         f"{m['flagged_prs'] / (full if src == 'full' else half)['languages'][lg]['prs'] * 100:.0f}\\%"
     )
+    sv = m.get("sensitivity") or {}
+    if sv.get("S1_removed_after_merge"):
+        macros[f"sone{r}"] = f"{sv['S1_removed_after_merge']['oe']:.2f}"
+        macros[f"soneci{r}"] = ci(sv["S1_removed_after_merge"]["oe_ci"])
+    if m.get("review_oe") is not None:
+        macros[f"rev{r}"] = f"{m['review_oe']:.2f}"
+        macros[f"revci{r}"] = ci(m["review_oe_ci"])
+        macros[f"revn{r}"] = n(m.get("commented_n", 0))
     if m.get("oe_minus_stock_ci"):
         macros[f"dstock{r}"] = ci(m["oe_minus_stock_ci"])
 anti = [m for k, (lg, m, s) in packs.items() if k in ("A1", "A2", "A3", "A4", "A5", "P1", "P2")]
@@ -110,14 +126,19 @@ for lg, title in (("js", "JavaScript / TypeScript"), ("py", "Python")):
 (GEN / "tab_main.tex").write_text("\n".join(rows) + "\n")
 
 srows = []
-for k, (_lg, m, _s) in sorted(packs.items(), key=lambda x: (x[1][0], x[0])):
-    if k.endswith("half"):
-        continue
-    sv = m.get("sensitivity") or {}
-    s1, s2 = sv.get("S1_removed_after_merge"), sv.get("S2_review_loose")
-    if not s1 and not s2:
-        continue
-    f = lambda x: f"{x['oe']:.2f} {ci(x['oe_ci'])}" if x and x.get("oe") is not None else "--"  # noqa: E731
-    srows.append(f"{SHORT[k]} & {k[:2] if k[0] == 'B' else k} & {f(s1)} & {f(s2)}\\\\")
+for lg, title in (("js", "JavaScript / TypeScript"), ("py", "Python")):
+    srows.append(f"\\multicolumn{{4}}{{l}}{{\\textit{{{title}}}}}\\\\")
+    ks = sorted(
+        (k for k, (plg, m, s) in packs.items() if plg == lg and not k.endswith("half")),
+        key=lambda k: -packs[k][1]["oe"],
+    )
+    for k in ks:
+        m, s = packs[k][1], packs[k][2]
+        sv = m.get("sensitivity") or {}
+        s1, s2 = sv.get("S1_removed_after_merge"), sv.get("S2_review_loose")
+        f = lambda x: f"{x['oe']:.2f} {ci(x['oe_ci'])}" if x and x.get("oe") is not None else "--"  # noqa: E731
+        rv = f"{m['review_oe']:.2f} ({m.get('commented_n', 0)})" if m.get("review_oe") is not None else "--"
+        star = "$^\\dagger$" if s == "half" else ""
+        srows.append(f"{SHORT[k]}{star} & {f(s1)} & {rv} & {f(s2)}\\\\")
 (GEN / "tab_sens.tex").write_text("\n".join(srows) + "\n")
 print(len(macros), "macros")

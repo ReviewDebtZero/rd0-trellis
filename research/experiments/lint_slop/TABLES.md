@@ -28,6 +28,17 @@ Undone share by PR size (added lines):
 | B1 | 25.1% | 18.7% | 17.7% | 17.0% |
 | B3js | 21.4% | 14.9% | 14.5% | 11.8% |
 
+Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (1,095,359 lines, 20.7% gone). Review: line got an inline review comment (strict join; 1.8 per 10,000 lines). S2: looser review join.
+
+| Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
+|---|---|---|---:|---|---:|---|
+| stock ESLint recommended | B1 | 1.22 [1.07, 1.38] | 21,058 | 2.93 [1.61, 4.39] | 44 | 1.54 [0.92, 2.22] |
+| @factory/eslint-plugin rules | A3 | 1.00 [0.84, 1.17] | 12,363 | 2.89 [1.62, 4.39] | 17 | 1.76 [1.14, 2.49] |
+| @cloudflare/oxlint-config | A2 | 1.22 [1.15, 1.29] | 62,451 | 1.51 [0.99, 2.08] | 62 | 1.06 [0.80, 1.37] |
+| anti-slop (oxlint) | A1 | 1.19 [1.13, 1.26] | 70,305 | 1.56 [1.10, 2.09] | 76 | 1.31 [1.02, 1.60] |
+| Trellis line checks | B3js | 1.17 [0.89, 1.49] | 2,017 | 3.20 [0.73, 6.73] | 4 | 2.49 [0.93, 4.53] |
+| eslint-plugin-ai-guard | A4 | 1.26 [1.07, 1.49] | 3,524 | 0.94 [0.00, 2.28] | 2 | 0.48 [0.00, 1.09] |
+
 Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
 
 | Pack | Rule | Flagged lines | O/E [95% CI] | False alarms /100 PRs |
@@ -65,6 +76,14 @@ Undone share by PR size (added lines):
 | P1 | 14.5% | 15.8% | 14.1% | 9.8% |
 | B2 | 13.3% | 18.0% | 15.5% | 9.8% |
 | B3py | 33.3% | 20.0% | 34.3% | 8.6% |
+
+Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (562,777 lines, 17.6% gone). Review: line got an inline review comment (strict join; 2.0 per 10,000 lines). S2: looser review join.
+
+| Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
+|---|---|---|---:|---|---:|---|
+| Trellis line checks | B3py | 0.81 [0.43, 1.66] | 1,002 | 0.00 [0.00, 0.00] | 0 | 0.00 [0.00, 0.00] |
+| Ruff defaults | B2 | 1.64 [1.31, 2.01] | 15,220 | 1.25 [0.56, 2.11] | 13 | 0.93 [0.54, 1.38] |
+| SlopCodeBench Ruff codes | P1 | 1.12 [1.02, 1.25] | 66,009 | 1.40 [1.00, 1.81] | 63 | 0.95 [0.70, 1.19] |
 
 Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
 

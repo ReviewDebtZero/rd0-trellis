@@ -41,6 +41,23 @@ Python (2,120 PRs; 10.1% of added lines undone):
 
 slopgate (A5, P2) is still running on the seeded half of the PRs; its rows will be added here.
 
+## Sensitivity (amendment 1)
+
+Both checks were written into `PREREG.md` before their data was fetched. Full rows are in `TABLES.md`.
+
+- **S1, removed after merge.** On 2026-12-06 we fetched every file a merged PR touched from its repository's default
+  branch (64,815 files; 34% are gone or renamed and are left out). Of JS/TS lines that survived their PR, 20.7% are
+  gone today (Python 17.6%). O/E on this outcome: stock ESLint 1.22 [1.07, 1.38], anti-slop 1.19 [1.13, 1.26],
+  Cloudflare 1.22 [1.15, 1.29], Factory 1.00 [0.84, 1.17], ai-guard 1.26 [1.07, 1.49], Trellis 1.17 [0.89, 1.49].
+  The packs change places, but every JS/TS interval overlaps stock's. In Python, Ruff defaults reach
+  1.64 [1.31, 2.01]; SlopCodeBench's codes 1.12 [1.02, 1.25].
+- **Review comments on flagged lines.** Inline review comments are rare: 1.8 per 10,000 added JS/TS lines, 2.0 in
+  Python. Strict join: stock ESLint 2.93 [1.61, 4.39] (44 commented lines), anti-slop 1.56 [1.10, 2.09] (76),
+  Cloudflare 1.51 [0.99, 2.08] (62), Factory 2.89 [1.62, 4.39] (17). S2, the looser join, gives the same order with
+  wider intervals.
+- **No change to the verdict.** False alarms do not depend on which outcome is used, so no pack passes under any of
+  the three outcomes. Stock ESLint is at or above every anti-slop pack on all three.
+
 ## What this means
 
 - **H1 (some anti-slop pack passes): rejected.** No pack comes close to the false-alarm limit, and no pack's O/E

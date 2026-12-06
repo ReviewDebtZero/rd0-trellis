@@ -49,6 +49,24 @@ def table(r, title):
                 + " | ".join("" if m["bins"][b]["undone"] is None else f"{m['bins'][b]['undone']:.1%}" for b in bins)
                 + " |"
             )
+        if L.get("s1_units"):
+            out += [
+                "",
+                f"Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today "
+                f"({L['s1_units']:,} lines, {L['s1_base_removed']:.1%} gone). Review: line got an inline review comment "
+                f"(strict join; {L['base_commented'] * 1e4:.1f} per 10,000 lines). S2: looser review join.",
+                "",
+                "| Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |",
+                "|---|---|---|---:|---|---:|---|",
+            ]
+            for k, m in sorted(L["packs"].items(), key=lambda x: -(x[1]["oe"] or 0)):
+                sv = m.get("sensitivity") or {}
+                s1, s2 = sv.get("S1_removed_after_merge") or {}, sv.get("S2_review_loose") or {}
+                out.append(
+                    f"| {m['label']} | {k} | {s1.get('oe', 0):.2f} {ci(s1.get('oe_ci'))} | {s1.get('units', 0):,} | "
+                    f"{(m['review_oe'] or 0):.2f} {ci(m.get('review_oe_ci'))} | {m.get('commented_n', '')} | "
+                    f"{s2.get('oe', 0):.2f} {ci(s2.get('oe_ci'))} |"
+                )
         rules = [(k, rk, rm) for k, m in L["packs"].items() for rk, rm in m["rules"].items() if rm.get("passes")]
         out += [
             "",

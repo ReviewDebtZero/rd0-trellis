@@ -95,7 +95,32 @@ rates without size bins would flatter every pack. Of \nRulePairs{} pack--rule pa
 \nRulePass{} pass on their own (for example ESLint's \texttt{no-useless-escape}); with that many tests some pass by
 chance, so we treat them only as leads.
 
-% SENSITIVITY: S1 (removed after merge) and S2 (looser review join), Table 2, written after those runs finish.
+\begin{table}[t]
+\caption{Sensitivity: other outcomes, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default
+branch today. Review: line got an inline review comment (strict join; flagged lines with a comment in brackets).
+S2: looser review join.}
+\label{tab:sens}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pack & S1 after merge & Review (n) & S2 loose\\
+\midrule
+\inputtab{generated/tab_sens.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sensitivity.} We committed two other outcomes before fetching their data (Table~\ref{tab:sens}).
+\emph{S1, removed after merge:} on \headDate{} we fetched every merged file from its repository's default branch;
+\headGone{} of the \headPairs{} files were gone or renamed and are left out. Of JS/TS lines that survived their PR,
+\sOneBasejs{} are gone today. On this outcome stock ESLint (\soneBone{} \soneciBone{}), anti-slop (\soneAone{}) and
+Cloudflare (\soneAtwo{}) are level, Factory falls to \soneAthree{}, and ai-guard rises to \soneAfour{}: the packs
+swap places, but every JS/TS interval overlaps stock's. In Python, Ruff defaults reach \soneBtwo{} \soneciBtwo{} against
+\sonePone{} for SlopCodeBench's codes. \emph{Review comments} are rare (\baseCommentedjs{} per 10,000 added JS/TS
+lines), so intervals are wide; stock ESLint (\revBone{} \revciBone{}, \revnBone{} lines) again scores at or above
+anti-slop (\revAone{}) and Cloudflare (\revAtwo{}). False alarms do not change with the outcome, so no pack passes
+under any of the three.
 
 \section{Discussion and Threats}
 ``Undone'' is a proxy: it records what the agent, a reviewer or CI changed before merge, not whether the code was
