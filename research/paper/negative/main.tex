@@ -74,13 +74,13 @@ Pack & Id & O/E [95\% CI] & FA/100\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
+\includegraphics[width=0.82\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
 \caption{O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms per 100 PRs (bottom; dashed:
 limit 3). Green: anti-slop packs; grey: baselines.}
 \label{fig:oe}
-\end{figure}
+\end{figure*}
 
 Table~\ref{tab:main} and Fig.~\ref{fig:oe} give the answer: \textbf{no pack passes}. In JS/TS (\nPRsjs{} PRs,
 \baseUndonejs{} of added lines undone), stock ESLint recommended has the highest O/E (\oeBone{} \oeciBone{}).
@@ -90,7 +90,18 @@ Lines flagged by ai-guard are undone \emph{less} often than an average added lin
 Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff defaults (\oeBtwo{}). Every pack flags most PRs (anti-slop:
 \flagprsAone{} of JS/TS PRs), so false alarms run at \faMin{} to \faMax{} per 100 PRs, far above the limit of 3.
 
-PR size matters more than any rule: small PRs undo a larger share of their lines than large ones, so raw undone
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_bins_js.png}
+\caption{JS/TS: share of lines later undone, by PR size (Python in the artifact). Black: all added lines. Solid: anti-slop packs; dotted:
+baselines.}
+\label{fig:bins}
+\end{figure}
+
+\textbf{PR size.} PRs over 1,000 added lines hold \bigShareUnitsjs{} of all added JS/TS lines and
+\bigShareFlagMin{}--\bigShareFlagMax{} of every pack's flags, so the pooled O/E mostly describes large PRs.
+Fig.~\ref{fig:bins} splits it by size. Stock ESLint's ratio to the size baseline is above anti-slop's in
+\binsBelowStockAone{} of 4 size bins and above Cloudflare's in \binsBelowStockAtwo{} of 4 (point estimates). PR size matters more than any rule: small PRs undo a larger share of their lines than large ones, so raw undone
 rates without size bins would flatter every pack. Of \nRulePairs{} pack--rule pairs with at least 30 flagged lines,
 \nRulePass{} pass on their own (for example ESLint's \texttt{no-useless-escape}); with that many tests some pass by
 chance, so we treat them only as leads.

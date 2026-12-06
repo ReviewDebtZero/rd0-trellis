@@ -54,7 +54,7 @@ for col, lg in enumerate(("js", "py")):
     for k, m in L["packs"].items():
         if m["flagged_units"]:
             ys = [m["bins"][b]["undone"] for b in bins]
-            ax.plot(bins, ys, lw=1, marker="o", ms=3, label=k, ls="-" if k[0] in "AP" else ":")
+            ax.plot(bins, ys, lw=1, marker="o", ms=3, label=m["label"], ls="-" if k[0] in "AP" else ":")
     ax.set_title(NAMES[lg], fontsize=10)
     ax.set_xlabel("PR size (added lines)", fontsize=8)
     ax.tick_params(labelsize=7)
@@ -63,3 +63,20 @@ axes[0].set_ylabel("share of lines later undone", fontsize=8)
 fig.tight_layout()
 fig.savefig(out / "lint_slop_bins.pdf")
 fig.savefig(out / "lint_slop_bins.png", dpi=160)
+
+# Figure 2 for the paper: JS/TS only, one column wide.
+L = r["languages"]["js"]
+bins = list(L["bins"])
+fig, ax = plt.subplots(figsize=(3.5, 2.9))
+ax.plot(bins, [L["bins"][b]["undone"] for b in bins], color="black", lw=2.2, label="all added lines")
+for k, m in L["packs"].items():
+    if m["flagged_units"]:
+        ys = [m["bins"][b]["undone"] for b in bins]
+        ax.plot(bins, ys, lw=1, marker="o", ms=3, label=m["label"], ls="-" if k[0] in "AP" else ":")
+ax.set_xlabel("PR size (added lines)", fontsize=7)
+ax.set_ylabel("share of lines later undone", fontsize=7)
+ax.tick_params(labelsize=6)
+ax.legend(fontsize=5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.28), frameon=False)
+fig.tight_layout()
+fig.savefig(out / "lint_slop_bins_js.pdf")
+fig.savefig(out / "lint_slop_bins_js.png", dpi=300)

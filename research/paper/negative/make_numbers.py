@@ -107,6 +107,24 @@ rules = [
 ]
 macros["nRulePairs"] = n(len(rules))
 macros["nRulePass"] = n(sum(1 for _, _, rm in rules if rm.get("passes")))
+Ljs = full["languages"]["js"]
+macros["bigShareUnitsjs"] = f"{Ljs['bins']['>1000']['units'] / Ljs['units'] * 100:.0f}\\%"
+big = [m["bins"][">1000"]["flagged"] / m["flagged_units"] for m in Ljs["packs"].values() if m["flagged_units"]]
+macros["bigShareFlagMin"] = f"{min(big) * 100:.0f}"
+macros["bigShareFlagMax"] = f"{max(big) * 100:.0f}\\%"
+
+
+def bin_ratio(m, b):
+    x = m["bins"][b]
+    return x["undone"] / x["base"] if x["undone"] is not None and x["base"] else None
+
+
+for k in ("A1", "A2", "A3", "A4"):
+    if k in Ljs["packs"]:
+        st, pk = Ljs["packs"]["B1"], Ljs["packs"][k]
+        macros[f"binsBelowStock{ROMAN[k]}"] = str(
+            sum(1 for b in st["bins"] if (bin_ratio(pk, b) or 0) < (bin_ratio(st, b) or 0))
+        )
 (GEN / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
 
 rows = []
