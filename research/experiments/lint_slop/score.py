@@ -5,6 +5,7 @@ Usage: python score.py <prepared.pkl> <files dir> <lint dir> <out.json>
 
 import argparse
 import collections
+import hashlib
 import json
 import pickle
 import random
@@ -56,6 +57,7 @@ ap.add_argument("lint")
 ap.add_argument("out")
 ap.add_argument("--subset-seed", type=int, help="score only the seeded half of pull requests used by lint.py (K4)")
 ap.add_argument("--skip", default="", help="comma-separated lint files to leave out, e.g. SG")
+ap.add_argument("--head", help="dir from fetch_head.py; adds sensitivity outcome S1 (removed after merge)")
 a = ap.parse_args()
 with open(a.prepared, "rb") as fh:
     d = pickle.load(fh)
@@ -82,6 +84,32 @@ for (pid, sha, path), lines in versions.items():
     if (pid, sha, path) in ok_v:
         units[lang(path)][pid].update((path, h) for h in lines.values())
 commented = d["commented"]
+commented_loose = d.get("commented_loose", set())
+head_status = json.loads((Path(a.head) / "status.json").read_text()) if a.head else {}
+head_cache = {}
+
+
+def h(text):
+    return int.from_bytes(hashlib.blake2b(text.strip().encode(), digest_size=8).digest(), "big")
+
+
+def head_lines(repo, path):
+    k = (repo, path)
+    if k not in head_cache:
+        ok = head_status.get(f"{repo}|{path}") == "ok"
+        text = (Path(a.head) / repo / path).read_text(errors="replace") if ok else None
+        head_cache[k] = {h(x) for x in text.splitlines() if x.strip()} if text is not None else None
+    return head_cache[k]
+
+
+def s1(pid, path, hh):
+    """1 if a line that survived its merged PR is gone from the default branch today, 0 if still there, None if n/a."""
+    if not a.head or not pr[pid]["merged"] or undone(pid, path, hh):
+        return None
+    hl = head_lines(pr[pid]["repo"], path)
+    return None if hl is None else int(hh not in hl)
+
+
 out = {
     "prs": len(pr),
     "merged": sum(m["merged"] for m in pr.values()),
@@ -103,16 +131,26 @@ def score_language(lg, rng):
     b_n = np.array([len(units[lg][p]) for p in pids], float)
     b_u = np.array([sum(undone(p, path, h) for path, h in units[lg][p]) for p in pids], float)
     b_c = np.array([sum((p, path, h) in commented for path, h in units[lg][p]) for p in pids], float)
+    b_c2 = np.array([sum((p, path, h) in commented_loose for path, h in units[lg][p]) for p in pids], float)
+    s1v = [[s1(p, path, h) for path, h in units[lg][p]] for p in pids]
+    b_sn = np.array([sum(x is not None for x in v) for v in s1v], float)
+    b_su = np.array([sum(x or 0 for x in v) for v in s1v], float)
     W = np.stack([np.bincount(rng.integers(0, N, N), minlength=N) for _ in range(1000)]).astype(float)
     rate = lambda w, num: (w @ (onehot * num).T) / np.maximum(w @ (onehot * b_n).T, 1)  # noqa: E731
     base_u_boot, base_c_boot = rate(W, b_u), rate(W, b_c)
     one = np.ones((1, N))
     base_u, base_c = rate(one, b_u)[0], rate(one, b_c)[0]
+    base_c2, base_c2_boot = rate(one, b_c2)[0], rate(W, b_c2)
+    srate = lambda w: (w @ (onehot * b_su).T) / np.maximum(w @ (onehot * b_sn).T, 1)  # noqa: E731
+    base_s, base_s_boot = srate(one)[0], srate(W)
     L = out["languages"][lg] = {
         "prs": N,
         "units": int(b_n.sum()),
         "base_undone": round(b_u.sum() / b_n.sum(), 4),
         "base_commented": round(b_c.sum() / b_n.sum(), 5),
+        "base_commented_loose": round(b_c2.sum() / b_n.sum(), 5),
+        "s1_units": int(b_sn.sum()),
+        "s1_base_removed": round(b_su.sum() / max(1, b_sn.sum()), 4),
         "bins": {
             BINS[k]: {
                 "prs": int((binv == k).sum()),
@@ -125,8 +163,21 @@ def score_language(lg, rng):
         "packs": {},
     }
 
+    def ratio(fn, fk, base, base_boot):
+        if not fn.sum():
+            return None
+        exp = float((onehot @ fn) @ base)
+        bo = (W @ fk) / np.maximum(((W @ (onehot * fn).T) * base_boot).sum(1), 1e-9)
+        return {
+            "units": int(fn.sum()),
+            "rate": round(float(fk.sum() / fn.sum()), 4),
+            "oe": round(float(fk.sum()) / exp, 3) if exp else None,
+            "oe_ci": [round(float(np.percentile(bo, 2.5)), 3), round(float(np.percentile(bo, 97.5)), 3)],
+        }
+
     def metrics(us, boot=True):
         f_n, f_u, f_c = np.zeros(N), np.zeros(N), np.zeros(N)
+        f_c2, f_sn, f_su = np.zeros(N), np.zeros(N), np.zeros(N)
         for p, path, h in us:
             i = ix.get(p)
             if i is None or (path, h) not in units[lg][p]:
@@ -134,6 +185,11 @@ def score_language(lg, rng):
             f_n[i] += 1
             f_u[i] += undone(p, path, h)
             f_c[i] += (p, path, h) in commented
+            f_c2[i] += (p, path, h) in commented_loose
+            v = s1(p, path, h)
+            if v is not None:
+                f_sn[i] += 1
+                f_su[i] += v
         n, u, c = f_n.sum(), f_u.sum(), f_c.sum()
         exp_u = float((onehot @ f_n) @ base_u)
         exp_c = float((onehot @ f_n) @ base_c)
@@ -166,6 +222,10 @@ def score_language(lg, rng):
             bc = (W @ f_c) / np.maximum(ec, 1e-9)
             m["review_oe_ci"] = [round(float(np.percentile(bc, 2.5)), 3), round(float(np.percentile(bc, 97.5)), 3)]
             m["passes"] = bool(m["oe"] >= 1.5 and m["oe_ci"][0] > 1.0 and fa <= 3)
+            m["sensitivity"] = {
+                "S1_removed_after_merge": ratio(f_sn, f_su, base_s, base_s_boot),
+                "S2_review_loose": ratio(f_n, f_c2, base_c2, base_c2_boot),
+            }
         return m, bo
 
     boots = {}

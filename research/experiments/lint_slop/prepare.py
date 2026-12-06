@@ -103,6 +103,7 @@ for g in range(pf.num_row_groups):
 
 by_url = {(m["repo"], m["number"]): pid for pid, m in pr.items()}
 commented = set()  # (pid, path, line hash)
+commented_loose = set()
 t = pq.read_table(D / "pr_review_comments.parquet", columns=["user_type", "diff_hunk", "path", "pull_request_url"])
 for r in t.to_pylist():
     if r["user_type"] != "User" or not r["diff_hunk"] or not r["pull_request_url"]:
@@ -112,6 +113,10 @@ for r in t.to_pylist():
     last = r["diff_hunk"].rstrip("\n").split("\n")[-1]
     if pid and last.startswith("+") and last[1:].strip():
         commented.add((pid, r["path"], h(last[1:])))
+    if pid:  # sensitivity S2: any added line among the last four lines of the hunk
+        for x in r["diff_hunk"].rstrip("\n").split("\n")[-4:]:
+            if x.startswith("+") and x[1:].strip():
+                commented_loose.add((pid, r["path"], h(x[1:])))
 
 with open(a.out, "wb") as fh:
     pickle.dump(
@@ -122,6 +127,7 @@ with open(a.out, "wb") as fh:
             "versions": versions,
             "trellis": trellis,
             "commented": commented,
+            "commented_loose": commented_loose,
         },
         fh,
     )

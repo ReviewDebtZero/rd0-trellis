@@ -140,3 +140,21 @@ All logged before any outcome was computed.
    and `score.py`). Its numbers, and the baselines it is compared with, are scored on that half only. Before
    this, 13 slopgate runs printed no JSON. `lint.py` now records stderr for such runs, and their files count as
    not evaluated.
+
+## Amendment 1: sensitivity outcomes (2026-12-06)
+
+Added after the primary results for every pack except slopgate had been seen, at the PI's request. The
+outcomes below were specified, and this amendment committed, before their data was fetched or scored. They do
+not change the primary verdict. If a pack passes on one of them, that is reported as a sensitivity finding
+only.
+
+- S1, removed after merge. Merged pull requests only. A flagged line that the pull request did not undo is
+  "removed after merge" if its file still exists on the repository's default branch (fetched from
+  `raw.githubusercontent.com/<repo>/HEAD/<path>` on the date in `meta.json`) and no line in that file has the
+  same stripped text. Lines whose file is gone or renamed are left out. Script: `fetch_head.py`.
+- S2, looser review-comment join. The same as the review-comment outcome, but a comment counts for every added
+  line among the last four lines of its `diff_hunk`, not only the commented line.
+- For both: O/E against all added lines with the same outcome, by size bin, with the same bootstrap. "Passes"
+  means O/E at least 1.5 with the lower end of the 95% interval above 1.0. False alarms are not defined for these
+  outcomes. The comparison with stock ESLint recommended (B1) and Ruff defaults (B2) is reported for each.
+
