@@ -23,19 +23,29 @@ with open(a.prepared, "rb") as fh:
 root = Path(a.files)
 sp = root / "status.json"
 status = json.loads(sp.read_text()) if sp.exists() else {}
-todo = [k for k in d["versions"] if "|".join(k) not in status or status["|".join(k)] not in ("ok", "skip", 404)]
+todo = [k for k in d["versions"] if "|".join(k) not in status or status["|".join(k)] not in ("ok", "skip", 404, "slow")]
 
 
 def get(k):
     pid, sha, path = k
+    out = root / pid / sha / path
+    if out.is_file():  # fetched by an earlier, interrupted run
+        return k, "ok"
     url = f"https://raw.githubusercontent.com/{d['pr'][pid]['repo']}/{sha}/{urllib.parse.quote(path)}"
     for attempt in range(4):
         try:
+            t0 = time.time()
+            body = b""
             with urllib.request.urlopen(url, timeout=30) as r:
-                body = r.read(1_000_001)
+                while len(body) <= 1_000_000 and time.time() - t0 < 90:
+                    part = r.read(65536)
+                    if not part:
+                        break
+                    body += part
+            if time.time() - t0 >= 90:
+                return k, "slow"
             if len(body) > 1_000_000 or b"\0" in body or any(len(x) > 1000 for x in body.split(b"\n")):
                 return k, "skip"
-            out = root / pid / sha / path
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(body)
             return k, "ok"

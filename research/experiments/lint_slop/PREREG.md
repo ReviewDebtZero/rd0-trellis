@@ -133,3 +133,10 @@ All logged before any outcome was computed.
 2. 2026-12-06, Haiku (B4). `results/llm_v1.json` stores only aggregate numbers, not per-pull-request ids, so the
    overlap comparison is not possible. B4 is quoted as aggregate context only.
 3. 2026-12-06, P1. Ruff 0.17.6 ignores the `DOC` selector without `--preview`, so P1 runs 75 of its 76 codes.
+4. 2026-12-06, K4 triggered for slopgate (A5, P2) only. The other packs finished all 170,826 fetched files in
+   about 25 minutes. slopgate runs once per commit directory (26,236 of them) and took about 8 seconds each on 8
+   cores, about 60 CPU hours in total. As K4 says, slopgate runs on the seeded half of the pull requests
+   (`random.Random(1)` over the sorted ids of pull requests with a fetched file; `--subset-seed 1` in `lint.py`
+   and `score.py`). Its numbers, and the baselines it is compared with, are scored on that half only. Before
+   this, 13 slopgate runs printed no JSON. `lint.py` now records stderr for such runs, and their files count as
+   not evaluated.

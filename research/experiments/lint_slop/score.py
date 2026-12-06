@@ -7,6 +7,7 @@ import argparse
 import collections
 import json
 import pickle
+import random
 from pathlib import Path
 
 import numpy as np
@@ -53,6 +54,8 @@ ap.add_argument("prepared")
 ap.add_argument("files")
 ap.add_argument("lint")
 ap.add_argument("out")
+ap.add_argument("--subset-seed", type=int, help="score only the seeded half of pull requests used by lint.py (K4)")
+ap.add_argument("--skip", default="", help="comma-separated lint files to leave out, e.g. SG")
 a = ap.parse_args()
 with open(a.prepared, "rb") as fh:
     d = pickle.load(fh)
@@ -61,6 +64,12 @@ pr, added, removed, versions = d["pr"], d["added"], d["removed"], d["versions"]
 ok_v = {tuple(k.split("|", 2)) for k, s in status.items() if s == "ok"}
 fetch = collections.Counter(str(status.get("|".join(k), "missing")) for k in versions)
 fetched_share = (fetch["ok"] + fetch["skip"]) / max(1, len(versions))
+SKIP = set(filter(None, a.skip.split(",")))
+if a.subset_seed is not None:  # same half as lint.py --subset-seed: pull requests with a fetched file
+    pool = sorted({k[0] for k in ok_v})
+    random.Random(a.subset_seed).shuffle(pool)
+    keep = set(pool[: len(pool) // 2])
+    versions = {k: v for k, v in versions.items() if k[0] in keep}
 
 
 def undone(pid, path, h):
@@ -171,7 +180,7 @@ def score_language(lg, rng):
                     rules[rule].add((p, path, h))
         else:
             fp = Path(a.lint) / f"{src}.jsonl"
-            if not fp.exists():
+            if src in SKIP or not fp.exists():
                 continue
             for line in fp.read_text().splitlines():
                 r = json.loads(line)

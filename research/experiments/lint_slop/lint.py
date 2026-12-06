@@ -11,6 +11,7 @@ import collections
 import concurrent.futures as cf
 import json
 import os
+import random
 import subprocess
 from pathlib import Path
 
@@ -95,6 +96,8 @@ def run(pack, chunk):
         p = subprocess.run(
             cmd[:1] + [chunk] + cmd[1:], check=False, cwd=ROOT, capture_output=True, text=True, timeout=600
         )
+        if "{" not in p.stdout:
+            raise RuntimeError(f"{chunk}: exit {p.returncode}: {p.stderr[-300:]}")
         res = parse(kind, p.stdout, chunk)
         st = json.loads(p.stdout[p.stdout.index("{") :])["stats"]
         SG_STATS["files"] += st["files"]
@@ -106,6 +109,12 @@ def run(pack, chunk):
     return parse(kind, p.stdout)
 
 
+def half(pids, seed):
+    pids = sorted(pids)
+    random.Random(seed).shuffle(pids)
+    return set(pids[: len(pids) // 2])
+
+
 SG_STATS = {"files": 0, "parseErrors": 0}  # slopgate reports parse errors only as a count per run
 
 ap = argparse.ArgumentParser()
@@ -114,10 +123,14 @@ ap.add_argument("out")
 ap.add_argument("--packs", default=",".join(PACKS))
 ap.add_argument("--jobs", type=int, default=8)
 ap.add_argument("--chunk", type=int, default=300)
+ap.add_argument("--subset-seed", type=int, help="keep a seeded half of the pull requests (PREREG.md, K4)")
 a = ap.parse_args()
 ROOT = Path(a.files).resolve()
 status = json.loads((ROOT / "status.json").read_text())
 files = sorted(k.replace("|", "/", 2) for k, s in status.items() if s == "ok")
+if a.subset_seed is not None:
+    keep = half({f.split("/")[0] for f in files}, a.subset_seed)
+    files = [f for f in files if f.split("/")[0] in keep]
 Path(a.out).mkdir(parents=True, exist_ok=True)
 for pack in a.packs.split(","):
     lg, kind, _ = PACKS[pack]
