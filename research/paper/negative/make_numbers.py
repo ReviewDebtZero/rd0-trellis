@@ -75,7 +75,7 @@ if half:
         for k in ("A5", "P2"):
             if k in L["packs"]:
                 packs[k] = (lg, L["packs"][k], "half")
-        for k in ("B1", "B2"):
+        for k in ("B1", "B2", "A3"):
             if k in L["packs"]:
                 packs[k + "half"] = (lg, L["packs"][k], "half")
 for k, (lg, m, src) in packs.items():
@@ -96,8 +96,30 @@ for k, (lg, m, src) in packs.items():
         macros[f"revn{r}"] = n(m.get("commented_n", 0))
     if m.get("oe_minus_stock_ci"):
         macros[f"dstock{r}"] = ci(m["oe_minus_stock_ci"])
-anti = [m for k, (lg, m, s) in packs.items() if k in ("A1", "A2", "A3", "A4", "A5", "P1", "P2")]
-allp = [m for k, (lg, m, s) in packs.items() if not k.endswith("half")]
+
+
+def nprs(lg, src):
+    return (full if src == "full" else half)["languages"][lg]["prs"]
+
+
+# Packs that flag under 5% of PRs (slopgate on JS/TS) are reported on their own, not in the ranges.
+dense = {k for k, (lg, m, src) in packs.items() if m["flagged_prs"] / nprs(lg, src) >= 0.05}
+anti = [m for k, (lg, m, s) in packs.items() if k in ("A1", "A2", "A3", "A4", "A5", "P1", "P2") and k in dense]
+allp = [m for k, (lg, m, s) in packs.items() if not k.endswith("half") and k in dense]
+if "A5" in packs:
+    m = packs["A5"][1]
+    macros["flagunitsAfive"] = n(m["flagged_units"])
+    macros["flagprsnAfive"] = n(m["flagged_prs"])
+if "P2" in packs:
+    m = packs["P2"][1]
+    ph = m["rules"].get("py/phantom-import", {}).get("flagged_units", 0)
+    macros["phantomUnitsPtwo"] = n(ph)
+    macros["flagunitsPtwo"] = n(m["flagged_units"])
+for k in ("B1half", "A3half"):
+    if k in packs:
+        r = ROMAN[k[:-4]] + "half"
+        macros[f"oe{r}"] = f"{packs[k][1]['oe']:.2f}"
+        macros[f"oeci{r}"] = ci(packs[k][1]["oe_ci"])
 macros["oeAntiMin"] = f"{min(m['oe'] for m in anti):.2f}"
 macros["oeAntiMax"] = f"{max(m['oe'] for m in anti):.2f}"
 macros["faMin"] = f"{min(m['false_alarms_per_100_prs'] for m in allp):.0f}"

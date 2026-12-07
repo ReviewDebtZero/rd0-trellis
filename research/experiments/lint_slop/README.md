@@ -9,10 +9,11 @@ python research/experiments/lint_slop/prepare.py ~/aidev ~/lintslop/run/prepared
 python research/experiments/lint_slop/fetch.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files   # 175k raw fetches
 python research/experiments/lint_slop/lint.py ~/lintslop/run/files ~/lintslop/run/lint --packs A1,A2,A3,A4,B1,P1,B2
 python research/experiments/lint_slop/lint.py ~/lintslop/run/files ~/lintslop/run/lint --packs SG --subset-seed 1
+python research/experiments/lint_slop/fetch_head.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files ~/lintslop/run/head   # S1: default-branch files, merged PRs
 python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files ~/lintslop/run/lint \
-  research/results/lint_slop_v1.json --skip SG
+  research/results/lint_slop_v1.json --skip SG --head ~/lintslop/run/head
 python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files ~/lintslop/run/lint \
-  research/results/lint_slop_v1_half.json --subset-seed 1
+  research/results/lint_slop_v1_half.json --subset-seed 1 --head ~/lintslop/run/head
 python research/experiments/lint_slop/report.py research/results/lint_slop_v1.json \
   research/results/lint_slop_v1_half.json research/experiments/lint_slop/TABLES.md
 python research/experiments/lint_slop/figs.py research/results/lint_slop_v1.json research/experiments/lint_slop/figures

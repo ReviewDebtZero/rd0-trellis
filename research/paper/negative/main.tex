@@ -88,7 +88,12 @@ anti-slop (\oeAone{}) and Cloudflare's config (\oeAtwo{}) score below it; the in
 \dstockAone{} and \dstockAtwo{}. Factory's rules (\oeAthree{} \oeciAthree{}) cannot be told apart from stock.
 Lines flagged by ai-guard are undone \emph{less} often than an average added line (\oeAfour{} \oeciAfour{}). In
 Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff defaults (\oeBtwo{}). Every pack flags most PRs (anti-slop:
-\flagprsAone{} of JS/TS PRs), so false alarms run at \faMin{} to \faMax{} per 100 PRs, far above the limit of 3.
+\flagprsAone{} of JS/TS PRs), so false alarms run at \faMin{} to \faMax{} per 100 PRs, far above the limit of 3. slopgate, run on half the PRs, behaves differently in each language. Its JS/TS rules flag only \flagunitsAfive{}
+added lines in \flagprsnAfive{} PRs, none of them undone, too few to judge. In Python it scores \oePtwo{}
+\oeciPtwo{}, but \phantomUnitsPtwo{} of its \flagunitsPtwo{} flagged lines come from \texttt{py/phantom-import},
+which needs the repository's manifests and local modules that our single-file setup does not have. The half also
+shows how much the pooled O/E moves between samples: on it, stock ESLint scores \oeBonehalf{} \oeciBonehalf{} and
+Factory \oeAthreehalf{} \oeciAthreehalf{}.
 
 \begin{figure}[t]
 \centering
@@ -146,7 +151,8 @@ its own lines; results may not hold for one-shot PRs. \emph{Outcome:} lines that
 as undone, which favours packs that flag style. S1 drops the \headGone{} of files that were deleted or renamed
 after merge, and inline review comments are too rare (about 2 per 10,000 lines) for tight intervals.
 \emph{Setup:} we lint each file alone, so type-aware and cross-file rules are off for every pack, stock or not;
-Cloudflare's type-aware rules were off and slopgate ran on half the PRs, as logged in the pre-registration.
+Cloudflare's type-aware rules were off and slopgate ran on half the PRs, as logged in the pre-registration;
+slopgate's import rule needs files we did not fetch.
 \emph{Many tests:} we report one pre-registered verdict per pack; the per-rule results are exploratory.
 
 \textbf{Implications.} For pack authors: compare against stock ESLint or Ruff on the same PRs, not against no

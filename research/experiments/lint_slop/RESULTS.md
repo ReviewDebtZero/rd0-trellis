@@ -39,7 +39,27 @@ Python (2,120 PRs; 10.1% of added lines undone):
 | Ruff defaults (baseline) | 1.02 [0.85, 1.20] | 28.0 | no |
 | SlopCodeBench Ruff codes | 1.00 [0.93, 1.08] | 27.4 | no |
 
-slopgate (A5, P2) is still running on the seeded half of the PRs; its rows will be added here.
+### slopgate (A5, P2), seeded half of the PRs (K4)
+
+slopgate ran on a seeded half of the PRs with a fetched file (2,196 JS/TS and 1,061 Python PRs) because a
+full run broke the K4 runtime limit. Stock baselines were re-scored on the same half (`TABLES.md`, second part).
+
+| Pack | O/E [95% CI] | False alarms /100 PRs | Stock on the same half |
+|---|---|---:|---|
+| slopgate JS/TS (A5) | 0.00 (36 flagged lines in 14 PRs, none undone) | 0.4 | ESLint 1.67 [1.16, 2.21], 20.8 |
+| slopgate Python (P2) | 0.90 [0.68, 1.18] | 19.8 | Ruff 0.95 [0.77, 1.21], 29.4 |
+
+- slopgate's JS/TS rules almost never fire: 230 findings across 59,333 files, 36 of them on added lines. Too few to
+  judge either way; it does not pass.
+- In Python, 4,702 of its 5,093 flagged added lines are `py/phantom-import` (39,596 of 44,566 findings on all lines).
+  That rule checks imports against the repository's manifests and local modules. We fetch only the changed files,
+  so most of these flags are an artifact of the setup, not of the code. Its other rules flag too few lines to pass
+  on their own (`py/noop-test`: 198 lines, O/E 2.17 [0.66, 3.73]).
+- The half shows how much pooled O/E moves between samples: stock ESLint 1.67 here against 1.46 on all PRs, and
+  Factory 0.75 [0.55, 1.00] here against 1.31 on all PRs. Stock ESLint still has false alarms of 20.8 per 100 PRs, so
+  it does not pass either.
+- slopgate did not evaluate 98 of 83,395 files (54 commit folders where its default include/exclude patterns match
+  nothing).
 
 ## Sensitivity (amendment 1)
 

@@ -98,3 +98,104 @@ Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, n
 | P1 | `SIM108` | 203 | 1.68 [1.00, 2.28] | 2.83 |
 | P1 | `RUF003` | 551 | 1.60 [1.14, 2.07] | 2.12 |
 
+## Every pack on the seeded half of PRs (slopgate's sample, K4)
+
+### JavaScript / TypeScript: 2,196 PRs, 1,768,409 added lines, 11.2% undone
+
+| Pack | Id | Flagged lines | PRs flagged | Undone | O/E [95% CI] | False alarms /100 PRs | Review-comment O/E [95% CI] | Parsed | Passes | O/E minus stock [95% CI] |
+|---|---|---:|---:|---:|---|---:|---|---:|---|---|
+| stock ESLint recommended | B1 | 39,744 | 1,201 | 18.7% | 1.67 [1.16, 2.21] | 20.8 | 2.42 [1.16, 4.12] | 99.7% | no |  |
+| @cloudflare/oxlint-config | A2 | 118,560 | 1,700 | 15.4% | 1.38 [1.02, 1.77] | 23.4 | 1.49 [0.93, 2.13] | 99.2% | no | [-0.51, -0.08] |
+| anti-slop (oxlint) | A1 | 132,423 | 1,755 | 14.2% | 1.26 [1.01, 1.55] | 23.7 | 1.50 [1.00, 2.07] | 99.4% | no | [-0.72, -0.09] |
+| Trellis line checks | B3js | 3,490 | 514 | 11.9% | 1.06 [0.78, 1.45] | 10.3 | 2.93 [0.00, 7.89] |  | no |  |
+| eslint-plugin-ai-guard | A4 | 5,615 | 744 | 10.6% | 0.94 [0.77, 1.13] | 15.6 | 0.91 [0.00, 3.02] | 99.7% | no | [-1.37, -0.12] |
+| @factory/eslint-plugin rules | A3 | 15,040 | 1,033 | 8.3% | 0.75 [0.55, 1.00] | 22.2 | 3.12 [1.12, 5.43] | 99.7% | no | [-1.59, -0.30] |
+| slopgate | A5 | 36 | 14 | 0.0% | 0.00 [0.00, 0.00] | 0.4 | 0.00 [0.00, 0.00] | 98.3% | no | [-2.21, -1.16] |
+
+Undone share by PR size (added lines):
+
+| | 1-50 | 51-200 | 201-1000 | >1000 |
+|---|---:|---:|---:|---:|
+| all added lines | 19.7% | 14.6% | 14.8% | 10.8% |
+| PRs | 309 | 417 | 584 | 886 |
+| A1 | 18.4% | 18.0% | 15.2% | 14.0% |
+| A2 | 20.8% | 17.9% | 16.6% | 15.2% |
+| A3 | 21.6% | 26.5% | 14.0% | 7.7% |
+| A4 | 15.0% | 28.6% | 13.2% | 10.0% |
+| A5 |  |  | 0.0% | 0.0% |
+| B1 | 24.6% | 18.6% | 19.3% | 18.7% |
+| B3js | 35.3% | 13.2% | 14.8% | 11.6% |
+
+Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (554,098 lines, 21.6% gone). Review: line got an inline review comment (strict join; 1.8 per 10,000 lines). S2: looser review join.
+
+| Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
+|---|---|---|---:|---|---:|---|
+| stock ESLint recommended | B1 | 1.20 [1.02, 1.43] | 10,186 | 2.42 [1.16, 4.12] | 18 | 1.58 [0.80, 2.57] |
+| @cloudflare/oxlint-config | A2 | 1.22 [1.12, 1.33] | 32,961 | 1.49 [0.93, 2.13] | 31 | 1.07 [0.76, 1.45] |
+| anti-slop (oxlint) | A1 | 1.21 [1.10, 1.32] | 37,287 | 1.50 [1.00, 2.07] | 36 | 1.43 [1.12, 1.79] |
+| Trellis line checks | B3js | 1.10 [0.71, 1.57] | 1,130 | 2.93 [0.00, 7.89] | 2 | 1.53 [0.00, 3.52] |
+| eslint-plugin-ai-guard | A4 | 1.27 [1.01, 1.62] | 1,608 | 0.91 [0.00, 3.02] | 1 | 0.32 [0.00, 1.02] |
+| @factory/eslint-plugin rules | A3 | 1.03 [0.85, 1.23] | 5,256 | 3.12 [1.12, 5.43] | 8 | 1.89 [0.87, 3.01] |
+| slopgate | A5 | 0.70 [0.00, 4.71] | 20 | 0.00 [0.00, 0.00] | 0 | 0.00 [0.00, 0.00] |
+
+Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
+
+| Pack | Rule | Flagged lines | O/E [95% CI] | False alarms /100 PRs |
+|---|---|---:|---|---:|
+| A2 | `jsx-a11y(alt-text)` | 47 | 8.04 [1.87, 9.35] | 0.14 |
+| A1 | `eslint(no-control-regex)` | 62 | 4.29 [1.26, 6.77] | 0.50 |
+| A2 | `eslint(no-control-regex)` | 62 | 4.29 [1.26, 6.77] | 0.50 |
+| B1 | `no-control-regex` | 66 | 3.96 [1.15, 6.33] | 0.55 |
+| B1 | `@typescript-eslint/no-this-alias` | 65 | 3.51 [1.15, 5.66] | 0.55 |
+| A2 | `unicorn(prefer-native-coercion-functions)` | 80 | 3.42 [1.06, 5.41] | 0.73 |
+| A2 | `unicorn(no-typeof-undefined)` | 128 | 3.04 [1.83, 4.29] | 0.91 |
+| A1 | `eslint(no-useless-escape)` | 112 | 2.75 [1.21, 4.37] | 0.77 |
+| A2 | `eslint(no-useless-escape)` | 112 | 2.75 [1.21, 4.37] | 0.77 |
+| B1 | `no-useless-escape` | 118 | 2.62 [1.12, 4.24] | 0.82 |
+| A3 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
+| A4 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
+| B1 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
+| B1 | `no-useless-assignment` | 266 | 1.77 [1.26, 2.27] | 2.28 |
+| A2 | `eslint(no-useless-assignment)` | 254 | 1.61 [1.14, 2.13] | 2.23 |
+
+### Python: 1,061 PRs, 975,549 added lines, 10.1% undone
+
+| Pack | Id | Flagged lines | PRs flagged | Undone | O/E [95% CI] | False alarms /100 PRs | Review-comment O/E [95% CI] | Parsed | Passes | O/E minus stock [95% CI] |
+|---|---|---:|---:|---:|---|---:|---|---:|---|---|
+| SlopCodeBench Ruff codes | P1 | 107,164 | 949 | 10.2% | 1.00 [0.89, 1.11] | 27.8 | 1.39 [0.91, 1.91] | 99.8% | no | [-0.20, 0.26] |
+| Ruff defaults | B2 | 24,112 | 775 | 9.6% | 0.94 [0.77, 1.21] | 29.4 | 1.08 [0.21, 2.22] | 99.8% | no |  |
+| Trellis line checks | B3py | 1,261 | 188 | 9.3% | 0.93 [0.53, 1.71] | 7.8 | 0.00 [0.00, 0.00] |  | no |  |
+| slopgate | P2 | 5,093 | 462 | 9.1% | 0.90 [0.68, 1.18] | 19.8 | 0.00 [0.00, 0.00] | 98.3% | no | [-0.37, 0.26] |
+
+Undone share by PR size (added lines):
+
+| | 1-50 | 51-200 | 201-1000 | >1000 |
+|---|---:|---:|---:|---:|
+| all added lines | 17.6% | 15.2% | 15.4% | 9.6% |
+| PRs | 143 | 199 | 281 | 438 |
+| P1 | 15.0% | 16.3% | 15.7% | 9.6% |
+| P2 | 23.8% | 28.1% | 11.8% | 8.6% |
+| B2 | 12.1% | 16.6% | 16.0% | 8.9% |
+| B3py | 0.0% | 25.0% | 37.3% | 7.4% |
+
+Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (289,018 lines, 19.2% gone). Review: line got an inline review comment (strict join; 2.1 per 10,000 lines). S2: looser review join.
+
+| Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
+|---|---|---|---:|---|---:|---|
+| SlopCodeBench Ruff codes | P1 | 1.06 [0.90, 1.25] | 34,297 | 1.39 [0.91, 1.91] | 35 | 1.01 [0.71, 1.34] |
+| Ruff defaults | B2 | 1.51 [1.00, 2.06] | 7,526 | 1.08 [0.21, 2.22] | 6 | 0.96 [0.45, 1.67] |
+| Trellis line checks | B3py | 0.51 [0.24, 1.54] | 648 | 0.00 [0.00, 0.00] | 0 | 0.00 [0.00, 0.00] |
+| slopgate | P2 | 1.14 [0.92, 1.42] | 1,325 | 0.00 [0.00, 0.00] | 0 | 0.00 [0.00, 0.00] |
+
+Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
+
+| Pack | Rule | Flagged lines | O/E [95% CI] | False alarms /100 PRs |
+|---|---|---:|---|---:|
+| P1 | `A001` | 70 | 3.12 [1.21, 5.05] | 0.66 |
+| P1 | `A002` | 210 | 3.06 [1.22, 4.83] | 2.07 |
+| P1 | `S607` | 317 | 2.91 [1.22, 4.62] | 2.64 |
+| P1 | `E722` | 57 | 2.88 [1.69, 4.42] | 1.32 |
+| B2 | `E722` | 57 | 2.88 [1.69, 4.42] | 1.32 |
+| P1 | `TD002` | 176 | 2.22 [1.04, 3.32] | 2.54 |
+| P1 | `RUF003` | 389 | 1.69 [1.11, 2.29] | 2.73 |
+
