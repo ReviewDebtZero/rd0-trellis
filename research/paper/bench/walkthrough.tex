@@ -19,7 +19,7 @@ JSON line per file and a \texttt{.meta.json} with the number of files, files not
 
 \textbf{5. Score.} \texttt{trellis bench score} with \texttt{--stock js=stock} prints, per pack: flagged lines,
 share undone, O/E with its interval, false alarms per 100 PRs, the O/E gap to stock with its interval, and a
-pass/fail verdict; \texttt{--json} writes the full result, including per-rule and per-size-bin numbers. Trellis's
+pass/fail verdict; \texttt{--out} writes the full result as JSON, including per-rule and per-size-bin numbers. Trellis's
 own line checks are added as a baseline unless \texttt{--no-trellis} is given. \texttt{--bar-oe},
 \texttt{--bar-ci-low} and \texttt{--bar-false-alarms} change the pass bar.
 

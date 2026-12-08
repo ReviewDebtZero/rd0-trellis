@@ -1,5 +1,5 @@
 % FSE 2027 Tool Demonstrations (4 pages + 1 of references; single-blind). Numbers: ../negative/generated/*.tex
-% (from research/results via ../negative/make_numbers.py) and generated/bench.tex (from make_bench_numbers.py).
+% (from research/results via ../negative/make_numbers.py) and generated/bench.tex (make_bench_numbers.py).
 \documentclass[sigconf,screen]{acmart}
 \usepackage{booktabs}
 \input{../negative/generated/numbers.tex}
@@ -102,10 +102,13 @@ interval for the gap to the stock pack. A \emph{false alarm} is a merged PR with
 per size bin, and a pass verdict against a bar the user sets (default: O/E $\ge$ 1.5, lower bound above 1.0, at
 most 3 false alarms per 100 PRs). Output is a Markdown table and a JSON file.
 
-\textbf{Cost.} \demoSentence{} The full \nPRs{}-PR run fetched \nVersions{} file versions; the seven faster packs
-took about 25 minutes on 8 CPU cores.
+\textbf{Cost and checks.} \demoSentence{} The full \nPRs{}-PR run fetched \nVersions{} file versions; the seven
+faster packs took about 25 minutes on 8 CPU cores. The study in Section~\ref{sec:demo} was first run with one-off scripts;
+rerunning \texttt{score} on the same lint output reproduces all \reproVals{} values we compared
+(\reproBad{} mismatches; \texttt{bench\_repro.py} in the artifact).
 
 \section{Demonstration: Does Lint Catch Slop?}
+\label{sec:demo}
 We used Trellis Bench for one question, fixed in a pre-registration committed before any pack ran: \emph{are the
 lines an anti-slop pack flags undone more often than other lines in PRs of the same size, and more often than the
 lines stock lint flags?}
@@ -142,7 +145,7 @@ baselines.}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
-\caption{\texttt{score} output for all packs: O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms
+\caption{All packs: O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms
 per 100 PRs (bottom; dashed: limit 3). Green: anti-slop packs; grey: baselines.}
 \label{fig:oe}
 \end{figure*}
