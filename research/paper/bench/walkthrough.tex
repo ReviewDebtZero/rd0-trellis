@@ -1,0 +1,27 @@
+% Walkthrough appendix required by the FSE Tool Demonstrations track (not counted toward the page limit).
+This appendix walks through the screencast (\screencastURL{}). Every command runs on a laptop CPU without keys.
+
+\textbf{1. Install and get the data.} \texttt{pip install 'rd0-trellis[bench]'} adds NumPy and PyArrow. The user
+downloads four tables of AIDev (\texttt{pull\_request}, \texttt{pr\_commits}, \texttt{pr\_commit\_details},
+\texttt{pr\_review\_comments}) from Hugging Face into one directory.
+
+\textbf{2. Draw a sample.} \texttt{trellis bench sample \textasciitilde/aidev s.json.gz --sample 200} keeps 200
+multi-commit PRs (seed 0) and prints how many PRs, JS/TS and Python file versions and added lines it kept. The same
+seed with \texttt{--sample 12000} gives the paper's sample, and the first 200 PRs of it are this demo set.
+
+\textbf{3. Fetch files.} \texttt{trellis bench fetch s.json.gz files/} downloads each file version from
+\texttt{raw.githubusercontent.com} and prints counts of fetched, missing and skipped files. Rerunning it resumes.
+
+\textbf{4. Lint with two packs.} The user runs stock ESLint recommended and a pack of their own, each with one
+\texttt{trellis bench lint} call (Fig.~\ref{fig:usage}). \texttt{--cmd} is the exact linter command;
+\texttt{--format} says how to read its JSON; \texttt{--lang} picks JS/TS or Python files. Each call writes one
+JSON line per file and a \texttt{.meta.json} with the number of files, files not evaluated and failed chunks.
+
+\textbf{5. Score.} \texttt{trellis bench score} with \texttt{--stock js=stock} prints, per pack: flagged lines,
+share undone, O/E with its interval, false alarms per 100 PRs, the O/E gap to stock with its interval, and a
+pass/fail verdict; \texttt{--json} writes the full result, including per-rule and per-size-bin numbers. Trellis's
+own line checks are added as a baseline unless \texttt{--no-trellis} is given. \texttt{--bar-oe},
+\texttt{--bar-ci-low} and \texttt{--bar-false-alarms} change the pass bar.
+
+\textbf{6. Reproduce the paper.} \path{research/experiments/lint_slop/README.md} lists the commands, pinned pack
+versions and the pre-registration; \path{research/results/lint_slop_v1.json} holds every number in this paper.

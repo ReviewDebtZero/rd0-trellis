@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from . import __version__
+from .bench.cli import add_parser as add_bench
 from .config import Config
 from .diff import from_github_files, parse_diff
 from .engine import ratchet, scan
@@ -135,6 +136,8 @@ def main(argv=None) -> int:
     au.add_argument("--json", action="store_true")
     au.add_argument("--write", metavar="DIR", help="also write the generated config snippets into DIR")
     au.set_defaults(fn=cmd_audit)
+
+    add_bench(sub)
 
     a = p.parse_args(argv)
     return a.fn(a)

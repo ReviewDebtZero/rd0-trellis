@@ -1,0 +1,12 @@
+{
+ "full": {
+  "reference": "lint_slop_v1.json",
+  "values_compared": 78,
+  "mismatches": []
+ },
+ "half": {
+  "reference": "lint_slop_v1_half.json",
+  "values_compared": 62,
+  "mismatches": []
+ }
+}

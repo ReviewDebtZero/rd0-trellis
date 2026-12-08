@@ -1,0 +1,222 @@
+% FSE 2027 Tool Demonstrations (4 pages + 1 of references; single-blind). Numbers: ../negative/generated/*.tex
+% (from research/results via ../negative/make_numbers.py) and generated/bench.tex (from make_bench_numbers.py).
+\documentclass[sigconf,screen]{acmart}
+\usepackage{booktabs}
+\input{../negative/generated/numbers.tex}
+\input{generated/bench.tex}
+\makeatletter\newcommand{\inputtab}[1]{\@@input #1 }\makeatother
+\setcopyright{none}
+\acmConference[FSE Companion '27]{35th ACM Symposium on the Foundations of Software Engineering}{July 12--16,
+2027}{Shenzhen, China}
+\acmBooktitle{Companion Proceedings of the 35th ACM Symposium on the Foundations of Software Engineering (FSE '27),
+July 12--16, 2027, Shenzhen, China}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}\sloppy
+\title{Trellis Bench: Testing Anti-Slop Lint Rules on Real Agent Pull Requests}
+\author{Harshul Jain}\affiliation{\institution{Independent Researcher}\city{}\country{}}
+
+\begin{abstract}
+Practitioners advise fighting AI ``slop'' with lint rules, and anti-slop rule packs for coding agents are now
+widely shared. Each reports its own precision on its own small sample, so a team cannot tell whether a pack adds
+anything over the linter it already runs. Trellis Bench is a command-line tool that answers this for any ESLint,
+Oxlint, Ruff or slopgate setup. It replays the pack on real agent pull requests (PRs) from the public AIDev
+dataset and reports how often the lines it flags are undone later in the same PR, compared with what PR size alone
+predicts (O/E), with bootstrap intervals, false alarms per 100 PRs, and the gap to a stock linter on the same PRs.
+It needs no GPU, API key or LLM. We demonstrate it with a pre-registered comparison of seven anti-slop packs on
+\nPRs{} PRs: none passes the pre-set bar, none beats stock ESLint recommended (O/E \oeBone{}), and every pack
+raises \faMin{} to \faMax{} false alarms per 100 PRs. Trellis Bench, the pre-registration and all results are open
+source.
+\end{abstract}
+\keywords{coding agents, static analysis, lint, pull requests, AIDev, evaluation}
+\maketitle
+
+\section{Introduction}
+``Anything a linter, type checker, or automated check can catch, we let it catch'' is rule 21 of the No AI Slop
+Manifesto~\cite{slopmanifesto}. Factory describes directing agents with lint rules~\cite{factory2025linters}, and
+anti-slop packs are now shared widely: dmmulroy's anti-slop Oxlint rules~\cite{antislop}, Cloudflare's Oxlint
+config~\cite{cfoxlint}, Factory's ESLint plugin~\cite{factoryplugin}, eslint-plugin-ai-guard~\cite{aiguard},
+slopgate~\cite{slopgate}, and the Ruff selection SlopCodeBench uses to score agent code~\cite{orlanski2026slopcodebench}.
+The packs that publish numbers measure precision on their own hand-picked samples. None compares itself with the
+others, or with a stock linter, on the same real PRs.
+
+Static analysis that developers do not trust gets switched off~\cite{johnson2013why,sadowski2018lessons}, so a pack
+should show that its flags point at code people actually changed. Doing that by hand takes a sample of agent PRs,
+every file version they touched, a way to run each linter on those files, a join from findings to the lines each
+commit added, an outcome, and a baseline that removes the effect of PR size. Trellis Bench packages these steps.
+
+\textbf{Contributions.} (1)~Trellis Bench, an open-source, CPU-only tool that scores any lint pack against what
+happened to the flagged lines in real agent PRs; (2)~a size-matched O/E score with a stock-linter comparison,
+so a pack is judged against the linter a team already has, not against no linter; (3)~a demonstration: a
+pre-registered run on \nPRs{} AIDev PRs whose result is negative.
+
+\section{Trellis Bench}
+\label{sec:tool}
+Trellis Bench is the \texttt{bench} command of Trellis, a Python CLI and GitHub Action for agent PRs. It has four
+steps (Fig.~\ref{fig:usage}), each resumable and each writing plain files.
+
+\begin{figure}[t]
+\small
+\begin{verbatim}
+pip install 'rd0-trellis[bench]'
+trellis bench sample ~/aidev s.json.gz --sample 200
+trellis bench fetch s.json.gz files/
+trellis bench lint files/ stock.jsonl --lang js \
+  --format eslint --cmd "eslint -c rec.mjs -f json"
+trellis bench lint files/ mine.jsonl --lang js \
+  --format oxlint --cmd "oxlint -c mine.json -f json"
+trellis bench score s.json.gz files/ --stock js=stock \
+  --pack stock=js:stock.jsonl --pack mine=js:mine.jsonl
+\end{verbatim}
+\vspace{-1.5em}
+\caption{Scoring a pack (\texttt{mine}) against stock ESLint on a 200-PR sample.}
+\label{fig:usage}
+\end{figure}
+
+\textbf{Sample.} \texttt{sample} reads a local copy of AIDev~\cite{li2026aidev}, which records agent PRs with
+every commit's patch and the inline review comments. It keeps PRs with at least two commits, since only those can
+undo their own lines, shuffles them with a fixed seed and keeps the first $n$; a smaller sample is therefore nested
+in a larger one. For every JS/TS or Python file version it stores the non-blank added lines by line number, and for
+each PR and file how often each line text was added and removed. It also stores Trellis's own line checks and joins
+human inline review comments to added lines. The sample is one gzipped JSON file.
+
+\textbf{Fetch.} \texttt{fetch} downloads each file version at its commit from \texttt{raw.githubusercontent.com},
+which needs no token and uses no API quota. Files that are deleted, binary, over 1\,MB or have lines over 1,000
+characters are recorded and skipped.
+
+\textbf{Lint.} \texttt{lint} runs any command that prints ESLint, Oxlint, Ruff or slopgate JSON, from the files
+directory with relative paths, in parallel chunks. Parse errors mark a file as not evaluated rather than clean; a
+crashed chunk marks all its files. A slow pack can run on a seeded half of the PRs. Each file version is linted
+alone, without the project's dependencies or config: this is what makes thousands of repositories cheap to replay,
+and it turns off type-aware and cross-file rules for every pack alike.
+
+\textbf{Score.} A unit is a distinct non-blank added line per file per PR. A pack flags a unit when it reports a
+finding on a line that the same commit added. The unit is \emph{undone} when the PR later removes that text at
+least as often as it added it. Big PRs undo a smaller share of their lines, so raw undone rates mostly measure PR
+size. \texttt{score} therefore reports O/E: flagged units undone, divided by the number expected from the undone
+rate of all units in the same size bin (1--50, 51--200, 201--1,000, over 1,000 added lines). 1.0 means the flags
+carry no information. Intervals come from 1,000 bootstrap resamples of PRs, and the same resamples give an
+interval for the gap to the stock pack. A \emph{false alarm} is a merged PR with flags of which none was undone.
+\texttt{score} also gives review-comment O/E, per-rule results for rules with at least 30 flagged lines, results
+per size bin, and a pass verdict against a bar the user sets (default: O/E $\ge$ 1.5, lower bound above 1.0, at
+most 3 false alarms per 100 PRs). Output is a Markdown table and a JSON file.
+
+\textbf{Cost.} \demoSentence{} The full \nPRs{}-PR run fetched \nVersions{} file versions; the seven faster packs
+took about 25 minutes on 8 CPU cores.
+
+\section{Demonstration: Does Lint Catch Slop?}
+We used Trellis Bench for one question, fixed in a pre-registration committed before any pack ran: \emph{are the
+lines an anti-slop pack flags undone more often than other lines in PRs of the same size, and more often than the
+lines stock lint flags?}
+
+\textbf{Setup.} AIDev revision \texttt{b8dc67d}, \nPRs{} PRs (\nMerged{} merged), \fetchedShare{} of file versions
+fetched. Anti-slop packs: anti-slop (A1, git \texttt{63dbb09}), Cloudflare oxlint-config (A2, 0.2.0, type-aware
+rules off), Factory's 12 rules (A3, 0.1.0), ai-guard recommended (A4, 1.4.10), slopgate (A5/P2, 1.0.4, seeded half
+for runtime) and SlopCodeBench's Ruff codes (P1). Baselines: ESLint 10 plus typescript-eslint recommended (B1), Ruff
+0.17.6 defaults (B2) and Trellis's own line checks (B3). All licences are MIT or Apache-2.0.
+
+\begin{table}[t]
+\caption{Flagged lines undone vs.\ size-matched expectation (O/E, 95\% CI) and false alarms per 100 PRs (FA).
+$^\dagger$slopgate: seeded half of the PRs.}
+\label{tab:main}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Pack & Id & O/E [95\% CI] & FA\\
+\midrule
+\inputtab{../negative/generated/tab_main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_bins_js.png}
+\caption{JS/TS: share of lines later undone, by PR size. Black: all added lines. Solid: anti-slop packs; dotted:
+baselines.}
+\label{fig:bins}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
+\caption{\texttt{score} output for all packs: O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms
+per 100 PRs (bottom; dashed: limit 3). Green: anti-slop packs; grey: baselines.}
+\label{fig:oe}
+\end{figure*}
+
+\textbf{Result.} No pack passes (Table~\ref{tab:main}, Fig.~\ref{fig:oe}). In JS/TS (\nPRsjs{} PRs, \baseUndonejs{} of added lines
+undone), stock ESLint recommended has the highest O/E (\oeBone{} \oeciBone{}). anti-slop (\oeAone{}) and
+Cloudflare's config (\oeAtwo{}) score below it, with gap intervals \dstockAone{} and \dstockAtwo{}. Factory's rules
+(\oeAthree{} \oeciAthree{}) cannot be told apart from stock. Lines flagged by ai-guard are undone \emph{less} often
+than an average added line (\oeAfour{} \oeciAfour{}). In Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff
+defaults (\oeBtwo{}). Every pack flags most PRs (anti-slop: \flagprsAone{} of JS/TS PRs), so false alarms run at
+\faMin{} to \faMax{} per 100 PRs against a limit of 3. slopgate's JS/TS rules flag only \flagunitsAfive{} lines,
+too few to judge; in Python \phantomUnitsPtwo{} of its \flagunitsPtwo{} flagged lines come from an import rule that
+needs files the single-file setup does not fetch. Trellis's own checks flag fewer PRs (\faBthreejs{} false alarms
+per 100 in JS/TS) but score at chance (\oeBthreejs{}).
+
+\textbf{What the tool showed beyond the verdict.} PRs over 1,000 added lines hold \bigShareUnitsjs{} of JS/TS
+added lines and \bigShareFlagMin{}--\bigShareFlagMax{} of every pack's flags; without size bins every pack would
+look better than it is (Fig.~\ref{fig:bins}). Results move between samples: on slopgate's half, stock ESLint scores
+\oeBonehalf{} and Factory \oeAthreehalf{}, which is why the tool reports intervals and a paired gap rather than
+rankings. Of \nRulePairs{} pack--rule pairs with at least 30 flagged lines, \nRulePass{} pass alone (for example
+ESLint's \texttt{no-useless-escape}); with that many tests some pass by chance, so they are leads only.
+\begin{table}[t]
+\caption{Sensitivity, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default branch today.
+Review: line got an inline review comment (strict join; flagged lines with a comment in brackets). S2: looser
+review join.}
+\label{tab:sens}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pack & S1 after merge & Review (n) & S2 loose\\
+\midrule
+\inputtab{../negative/generated/tab_sens.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Sensitivity.} Two outcomes registered in advance gave the same verdict (Table~\ref{tab:sens}): lines that survived the merged PR but
+are gone from the default branch today (stock ESLint \soneBone{}, anti-slop \soneAone{}, Cloudflare \soneAtwo{};
+every JS/TS interval overlaps stock's) and inline review comments (rare, \baseCommentedjs{} per 10,000 added
+lines; stock ESLint \revBone{} \revciBone{} against anti-slop \revAone{}). False alarms do not depend on the
+outcome, so no pack passes under any of the three. These two checks were run with the study scripts in the
+artifact.
+
+\textbf{Implications.} Pack authors can now report O/E against stock ESLint or Ruff on public PRs instead of
+self-measured precision. For teams, a stock linter already carries most of the signal these packs offer, and
+every pack, stock included, is too noisy to block merges on as it is. Trellis's \texttt{check} command fails a PR
+only when it adds findings for a rule marked as an error, as ratchets such as Betterer~\cite{betterer} do; we have
+not measured whether that mode helps.
+
+\section{Limitations and Related Work}
+``Undone'' is a proxy: it records what the agent, a reviewer or CI changed before merge, not whether the code was
+bad, and lines a later commit only reformats count as undone. The sample keeps multi-commit PRs only. Linting single
+files turns off type-aware and cross-file rules. The packs were built for agents that see lint output while they
+work; replaying them afterwards tests whether they point at code that later changed, not whether running them in
+the loop prevents slop. Trellis Bench currently reads AIDev only and supports four output formats.
+
+SlopCodeBench~\cite{orlanski2026slopcodebench} and Gandhi et al.~\cite{gandhi2026slop} measure slop in agent
+trajectories on benchmark tasks. Static analysers have been run on AIDev PRs to count issues~\cite{cynthia2026beyond,almukhtar2026quality};
+reverted agent changes~\cite{oukhay2026stick}, failed agent PRs~\cite{ehsani2026fail} and review
+themes~\cite{haider2026themes} have been studied, and agent rule files were tested on SWE-bench~\cite{zhang2026guardrails}.
+Discipline measures the precision of its own gates on agent PRs~\cite{discipline}. reviewdog~\cite{reviewdog} runs
+linters on PR diffs but does not score them. We know of no tool that scores different lint packs against the same
+outcome on the same real agent PRs.
+
+\section{Availability}
+Source, pre-registration, scripts, results and figures: \url{https://github.com/ReviewDebtZero/rd0-trellis}
+(MIT). Trellis is on PyPI as \texttt{rd0-trellis}; \texttt{bench} ships in its next release. Screencast:
+\screencastURL{}. Trellis Bench is new and has no users outside its authors yet.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+\section{Demonstration Walkthrough (not for publication)}
+\input{walkthrough.tex}
+\end{document}

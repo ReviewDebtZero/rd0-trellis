@@ -184,6 +184,41 @@ nothing enforced and that Trellis could turn into a check. The most common were 
 `any`, and explaining CI changes. Most extracted lines (98.4%) are judgment calls, because the extractor treats
 every bullet as a rule.
 
+## Score any lint pack: `trellis bench`
+
+Anti-slop lint packs report their own precision on their own samples. `trellis bench` tests a pack on real agent
+PRs from AIDev instead: are the lines it flags undone later in the same PR more often than PR size alone predicts
+(O/E, 1.0 = no better than chance), and more often than with a stock linter on the same PRs? It runs on CPU, with
+no API key or LLM.
+
+```bash
+pip install 'rd0-trellis[bench]'
+trellis bench sample ~/aidev s.json.gz --sample 200     # ~/aidev: four AIDev tables, see research/experiments/lint_slop
+trellis bench fetch s.json.gz files/                    # file versions from raw.githubusercontent.com, resumable
+trellis bench lint files/ stock.jsonl --lang js --format eslint --cmd "eslint -c rec.mjs -f json"
+trellis bench lint files/ mine.jsonl  --lang js --format oxlint --cmd "oxlint -c mine.json -f json"
+trellis bench score s.json.gz files/ --stock js=stock --pack stock=js:stock.jsonl --pack mine=js:mine.jsonl
+```
+
+`--format` is `eslint`, `oxlint`, `ruff` or `slopgate`. `score` prints O/E with a bootstrap interval, false alarms
+per 100 PRs, the gap to the stock pack and a pass verdict (default bar: O/E at least 1.5, interval above 1.0, at
+most 3 false alarms per 100 PRs); `--out` writes per-rule and per-size-bin results as JSON.
+
+On 12,000 PRs, [pre-registered](research/experiments/lint_slop/PREREG.md), no anti-slop pack passes and none beats
+stock ESLint recommended:
+
+| JS/TS pack (4,376 PRs) | O/E [95% CI] | False alarms per 100 PRs |
+|---|---:|---:|
+| Stock ESLint recommended | 1.46 [1.16, 1.83] | 20.1 |
+| Factory rules | 1.31 [0.76, 1.88] | 21.9 |
+| Cloudflare oxlint-config | 1.25 [1.05, 1.49] | 24.0 |
+| dmmulroy/anti-slop | 1.21 [1.05, 1.39] | 23.5 |
+| Trellis line checks | 1.03 [0.82, 1.26] | 10.3 |
+| eslint-plugin-ai-guard | 0.82 [0.71, 0.94] | 15.2 |
+
+Python, slopgate and two other outcomes are in [the write-up](research/experiments/lint_slop/RESULTS.md).
+`trellis bench score` on the study's lint output reproduces every one of these numbers.
+
 ## What Trellis does not do (yet)
 
 - **Regex, not syntax.** `[[rule]]` patterns match text on added lines. Use ESLint, Ruff or ast-grep for

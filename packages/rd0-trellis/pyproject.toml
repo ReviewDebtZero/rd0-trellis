@@ -45,6 +45,7 @@ Changelog = "https://github.com/ReviewDebtZero/rd0-trellis/releases"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+bench = ["numpy>=1.21", "pyarrow>=10"]
 
 [project.scripts]
 trellis = "rd0_trellis.cli:main"
