@@ -44,7 +44,7 @@ def test_edits_existing_comment_and_goes_quiet():
 
 
 def test_error_rule_from_base_branch_config_fails():
-    cfg = '[[rule]]\nid = "no-ts-ignore"\npattern = \'@ts-ignore\'\nlevel = "error"\n'
+    cfg = "[[rule]]\nid = \"no-ts-ignore\"\npattern = '@ts-ignore'\nlevel = \"error\"\n"
     gh = FakeGH(BAD, config=cfg)
     body, failed = action.run(EVENT, gh)
     assert failed and "no-ts-ignore" in body

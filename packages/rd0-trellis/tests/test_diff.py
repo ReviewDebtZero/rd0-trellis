@@ -38,9 +38,7 @@ def test_content_that_looks_like_headers():
         "--- a/plain.py\n+++ b/plain.py\n@@ -1 +1 @@\n-a\n+b\n"
     )
     q, plain = parse_diff(text)
-    assert (
-        q.path == "q.sql" and q.removed == [(1, "-- old comment"), (2, "x")] and q.added == [(1, "++ count;"), (2, "y")]
-    )
+    assert q.path == "q.sql" and q.removed == [(1, "-- old comment"), (2, "x")] and q.added == [(1, "++ count;"), (2, "y")]
     assert plain.path == "plain.py" and plain.added == [(1, "b")]
 
 

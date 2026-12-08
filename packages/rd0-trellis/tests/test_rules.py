@@ -89,9 +89,9 @@ def test_skips_generated_and_vendored():
 
 def test_custom_rule_paths_and_levels():
     cfg = Config.from_toml(
-        '[trellis.rules]\nbare-suppression = "off"\n'
-        '[[rule]]\nid = "no-useeffect"\npattern = \'\\buseEffect\\(\'\npaths = ["src/**/*.tsx"]\n'
-        'level = "error"\nfix = "Use useSyncedState."\nevidence = ["https://x/1"]\n'
+        "[trellis.rules]\nbare-suppression = \"off\"\n"
+        "[[rule]]\nid = \"no-useeffect\"\npattern = '\\buseEffect\\('\npaths = [\"src/**/*.tsx\"]\n"
+        "level = \"error\"\nfix = \"Use useSyncedState.\"\nevidence = [\"https://x/1\"]\n"
     )
     files = parse_diff(
         diff_for("src/a/B.tsx", ["useEffect(() => {}, []); // @ts-ignore"]) + diff_for("test/B.tsx", ["useEffect(f)"])
