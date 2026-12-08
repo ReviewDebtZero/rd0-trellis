@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parents[1] / "results"
-SCREENCAST = r"\textbf{[screencast URL: to be added]}"
+SCREENCAST = r"\url{https://github.com/ReviewDebtZero/rd0-trellis/blob/main/assets/video/bench.mp4}"
 
 d = json.loads((RES / "bench_demo.json").read_text())
 r = json.loads((RES / "bench_repro.json").read_text())

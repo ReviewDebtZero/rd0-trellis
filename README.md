@@ -200,7 +200,7 @@ trellis bench lint files/ mine.jsonl  --lang js --format oxlint --cmd "oxlint -c
 trellis bench score s.json.gz files/ --stock js=stock --pack stock=js:stock.jsonl --pack mine=js:mine.jsonl
 ```
 
-`--format` is `eslint`, `oxlint`, `ruff` or `slopgate`. `score` prints O/E with a bootstrap interval, false alarms
+[Screencast (50 s)](assets/video/bench.mp4) of these steps on the 200-PR demo sample. `--format` is `eslint`, `oxlint`, `ruff` or `slopgate`. `score` prints O/E with a bootstrap interval, false alarms
 per 100 PRs, the gap to the stock pack and a pass verdict (default bar: O/E at least 1.5, interval above 1.0, at
 most 3 false alarms per 100 PRs); `--out` writes per-rule and per-size-bin results as JSON.
 

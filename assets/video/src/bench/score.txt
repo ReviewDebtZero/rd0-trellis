@@ -1,0 +1,9 @@
+| Language | Pack                     | Flagged lines | Undone | O/E [95% CI]      | FA /100 PRs | O/E - stock    | Passes |
+|----------|--------------------------|--------------:|-------:|-------------------|------------:|----------------|--------|
+| js       | Stock ESLint recommended |         1,592 |  11.8% | 1.46 [0.48, 2.58] |         9.2 |                | no     |
+| js       | anti-slop                |         4,878 |   7.5% | 0.92 [0.70, 1.28] |        23.7 | [-1.61, +0.39] | no     |
+| js       | Trellis line checks      |           151 |   6.6% | 0.83 [0.25, 1.88] |        10.5 | [-1.93, +0.88] | no     |
+| py       | Trellis line checks      |            30 |  10.0% | 0.69 [0.00, 1.66] |         8.7 |                | no     |
+
+js: 76 PRs, 76,134 added lines, 8.2% undone overall.
+py: 46 PRs, 35,745 added lines, 14.8% undone overall.

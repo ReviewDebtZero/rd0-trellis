@@ -4,7 +4,7 @@ from conftest import EXAMPLES, diff_for
 from rd0_trellis import Config, parse_diff, ratchet
 from rd0_trellis.report import MARKER, markdown
 
-CFG = Config.from_toml("[[rule]]\nid = \"no-print\"\npattern = '\\bprint\\('\nlevel = \"error\"\n")
+CFG = Config.from_toml('[[rule]]\nid = "no-print"\npattern = \'\\bprint\\(\'\nlevel = "error"\n')
 
 
 def by_rule(counts):

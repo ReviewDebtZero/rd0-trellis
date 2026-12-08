@@ -228,11 +228,10 @@ def score(
 
 
 def table(res: dict) -> str:
-    """Markdown summary: one row per pack and language."""
-    rows = [
-        "| Language | Pack | Flagged lines | Undone | O/E [95% CI] | False alarms /100 PRs | O/E minus stock | Passes |",
-        "|---|---|---:|---:|---|---:|---|---|",
-    ]
+    """Markdown summary, one row per pack and language, padded so it also reads aligned in a terminal."""
+    head = ["Language", "Pack", "Flagged lines", "Undone", "O/E [95% CI]", "FA /100 PRs", "O/E - stock", "Passes"]
+    right = {2, 3, 5}
+    body = []
     for lg, L in res["languages"].items():
         for m in L["packs"].values():
             ci, d = m.get("oe_ci"), m.get("oe_minus_stock_ci")
@@ -241,11 +240,17 @@ def table(res: dict) -> str:
             if ci:
                 oe += f" [{ci[0]:.2f}, {ci[1]:.2f}]"
             gap = f"[{d[0]:+.2f}, {d[1]:+.2f}]" if d else ""
-            rows.append(
-                f"| {lg} | {m['label']} | {m['flagged_units']:,} | {und} | {oe} | "
-                f"{m['false_alarms_per_100_prs']:.1f} | {gap} | {'yes' if m.get('passes') else 'no'} |"
+            fa = f"{m['false_alarms_per_100_prs']:.1f}"
+            body.append(
+                [lg, m["label"], f"{m['flagged_units']:,}", und, oe, fa, gap, "yes" if m.get("passes") else "no"]
             )
-    rows.append("")
+    w = [max(len(r[i]) for r in [head, *body]) for i in range(len(head))]
+
+    def row(cells):
+        return "| " + " | ".join(c.rjust(w[i]) if i in right else c.ljust(w[i]) for i, c in enumerate(cells)) + " |"
+
+    rule = "|" + "|".join("-" * (w[i] + 1) + ":" if i in right else "-" * (w[i] + 2) for i in range(len(w))) + "|"
+    rows = [row(head), rule, *map(row, body), ""]
     for lg, L in res["languages"].items():
         rows.append(f"{lg}: {L['prs']:,} PRs, {L['units']:,} added lines, {L['base_undone']:.1%} undone overall.")
     return "\n".join(rows) + "\n"
