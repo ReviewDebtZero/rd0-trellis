@@ -19,14 +19,14 @@ July 12--16, 2027, Shenzhen, China}
 
 \begin{abstract}
 Practitioners advise fighting AI ``slop'' with lint rules, and anti-slop rule packs for coding agents are now
-widely shared. Each reports its own precision on its own small sample, so a team cannot tell whether a pack adds
+widely shared. Those that publish numbers report precision on their own small samples, so a team cannot tell whether a pack adds
 anything over the linter it already runs. Trellis Bench is a command-line tool that answers this for any ESLint,
 Oxlint, Ruff or slopgate setup. It replays the pack on real agent pull requests (PRs) from the public AIDev
 dataset and reports how often the lines it flags are undone later in the same PR, compared with what PR size alone
 predicts (O/E), with bootstrap intervals, false alarms per 100 PRs, and the gap to a stock linter on the same PRs.
-It needs no GPU, API key or LLM. We demonstrate it with a pre-registered comparison of seven anti-slop packs on
+It needs no GPU, API key or LLM. We demonstrate it with a pre-registered comparison of six anti-slop packs on
 \nPRs{} PRs: none passes the pre-set bar, none beats stock ESLint recommended (O/E \oeBone{}), and every pack
-raises \faMin{} to \faMax{} false alarms per 100 PRs. Trellis Bench, the pre-registration and all results are open
+run on all PRs raises \faMin{} to \faMax{} false alarms per 100 PRs. Trellis Bench, the pre-registration and all results are open
 source.
 \end{abstract}
 \keywords{coding agents, static analysis, lint, pull requests, AIDev, evaluation}
@@ -155,8 +155,8 @@ undone), stock ESLint recommended has the highest O/E (\oeBone{} \oeciBone{}). a
 Cloudflare's config (\oeAtwo{}) score below it, with gap intervals \dstockAone{} and \dstockAtwo{}. Factory's rules
 (\oeAthree{} \oeciAthree{}) cannot be told apart from stock. Lines flagged by ai-guard are undone \emph{less} often
 than an average added line (\oeAfour{} \oeciAfour{}). In Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff
-defaults (\oeBtwo{}). Every pack flags most PRs (anti-slop: \flagprsAone{} of JS/TS PRs), so false alarms run at
-\faMin{} to \faMax{} per 100 PRs against a limit of 3. slopgate's JS/TS rules flag only \flagunitsAfive{} lines,
+defaults (\oeBtwo{}). The anti-slop packs flag \flagprsAfour{} to \flagprsPone{} of PRs (anti-slop: \flagprsAone{} of JS/TS PRs), and every pack
+run on all PRs raises \faMin{} to \faMax{} false alarms per 100 PRs against a limit of 3. slopgate's JS/TS rules flag only \flagunitsAfive{} lines,
 too few to judge; in Python \phantomUnitsPtwo{} of its \flagunitsPtwo{} flagged lines come from an import rule that
 needs files the single-file setup does not fetch. Trellis's own checks flag fewer PRs (\faBthreejs{} false alarms
 per 100 in JS/TS) but score at chance (\oeBthreejs{}).
