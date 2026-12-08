@@ -37,7 +37,7 @@ export function Problem() {
 
 export function Install() {
   return (
-    <Section id="install" index="04" label="add it to your repo">
+    <Section id="install" index="05" label="add it to your repo">
       <Heading lead="Start with zero config." accent="Add rules as reviews repeat." />
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -93,7 +93,7 @@ export function Install() {
 
 export function Limits() {
   return (
-    <Section index="05" label="what it does not do">
+    <Section index="06" label="what it does not do">
       <Heading lead="The limits," accent="stated plainly." />
       <ul className="mt-6 grid gap-3 lg:grid-cols-4">
         {[
@@ -126,7 +126,7 @@ export function Limits() {
 
 export function Research() {
   return (
-    <Section id="research" index="06" label="the research">
+    <Section id="research" index="07" label="the research">
       <Heading lead="Does a check behind a rule" accent="change what agents do?" />
       <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-fg-dim">
         Recent work asks what instruction files say and whether agents follow them. Our open question is
@@ -136,7 +136,7 @@ export function Research() {
       </p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { t: "Tool demo paper", d: "Trellis: turning agent instructions and review corrections into CI checks. Draft.", href: PAPERS.tooldemo },
+          { t: "Tool demo paper", d: "Trellis Bench: testing anti-slop lint rules on real agent pull requests. FSE 2027 draft.", href: PAPERS.bench },
           { t: "Workshop paper", d: "Deterministic checks and an LLM reviewer on coding-agent PRs. Draft.", href: PAPERS.workshop },
           { t: "Scripts and results", d: "Scan replay, LLM baseline and repository audits, reproducible from AIDev.", href: PAPERS.research },
           { t: "Claims ledger", d: "Each number in the papers, its source file and its status.", href: PAPERS.claims },

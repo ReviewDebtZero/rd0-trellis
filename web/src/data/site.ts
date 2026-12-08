@@ -4,7 +4,10 @@ export const PIP_INSTALL = "pip install rd0-trellis";
 export const AIDEV = "https://huggingface.co/datasets/hao-li/AIDev";
 
 export const PAPERS = {
-  tooldemo: `${REPO}/blob/main/research/paper/tooldemo/main.pdf`,
+  bench: `${REPO}/blob/main/research/paper/bench/main.pdf`,
+  prereg: `${REPO}/blob/main/research/experiments/lint_slop/PREREG.md`,
+  lintslop: `${REPO}/blob/main/research/experiments/lint_slop/RESULTS.md`,
+  benchvideo: `${REPO}/blob/main/assets/video/bench.mp4`,
   workshop: `${REPO}/blob/main/research/paper/workshop/main.pdf`,
   research: `${REPO}/blob/main/research/README.md`,
   claims: `${REPO}/blob/main/research/paper/CLAIMS.md`,

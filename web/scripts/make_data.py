@@ -15,6 +15,7 @@ R = ROOT / "research" / "results"
 SCAN = json.loads((R / "scan_v1.json").read_text())
 LLM = json.loads((R / "llm_v1.json").read_text())
 AUDIT = json.loads((R / "audit_v1.json").read_text())
+LINT = json.loads((R / "lint_slop_v1.json").read_text())
 VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "packages/rd0-trellis/pyproject.toml").read_text(), re.MULTILINE)[
     1
 ]
@@ -100,6 +101,37 @@ out = {
             "repos_with_unenforced_checkable_rule",
         )
     },
+}
+NAMES = {
+    "A1": "dmmulroy/anti-slop",
+    "A2": "Cloudflare oxlint-config",
+    "A3": "Factory rules",
+    "A4": "eslint-plugin-ai-guard",
+}
+out["lintbench"] = {
+    "prs": LINT["prs"],
+    "merged": LINT["merged"],
+    "anti_slop_pass": LINT["H1_any_anti_slop_pack_passes"],
+    "languages": [
+        {
+            "lang": {"js": "JavaScript / TypeScript", "py": "Python"}[lg],
+            "prs": L["prs"],
+            "packs": [
+                {
+                    "id": k,
+                    "name": NAMES.get(k, m["label"]),
+                    "kind": "stock" if k in ("B1", "B2") else "trellis" if k.startswith("B3") else "anti-slop",
+                    "oe": round(m["oe"], 2),
+                    "lo": round(m["oe_ci"][0], 2),
+                    "hi": round(m["oe_ci"][1], 2),
+                    "far": round(m["false_alarms_per_100_prs"], 1),
+                    "passes": m["passes"],
+                }
+                for k, m in sorted(L["packs"].items(), key=lambda kv: -kv[1]["oe"])
+            ],
+        }
+        for lg, L in LINT["languages"].items()
+    ],
 }
 dest = ROOT / "web" / "src" / "data" / "trellis.json"
 dest.write_text(json.dumps(out, indent=2) + "\n")

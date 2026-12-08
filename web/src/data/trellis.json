@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "scan": {
     "prs": 11996,
     "merged": 8211,
@@ -147,5 +147,114 @@
     "with_instruction_files": 135,
     "with_rules": 134,
     "repos_with_unenforced_checkable_rule": 61
+  },
+  "lintbench": {
+    "prs": 12000,
+    "merged": 8213,
+    "anti_slop_pass": false,
+    "languages": [
+      {
+        "lang": "JavaScript / TypeScript",
+        "prs": 4376,
+        "packs": [
+          {
+            "id": "B1",
+            "name": "stock ESLint recommended",
+            "kind": "stock",
+            "oe": 1.46,
+            "lo": 1.16,
+            "hi": 1.83,
+            "far": 20.1,
+            "passes": false
+          },
+          {
+            "id": "A3",
+            "name": "Factory rules",
+            "kind": "anti-slop",
+            "oe": 1.31,
+            "lo": 0.76,
+            "hi": 1.88,
+            "far": 21.9,
+            "passes": false
+          },
+          {
+            "id": "A2",
+            "name": "Cloudflare oxlint-config",
+            "kind": "anti-slop",
+            "oe": 1.25,
+            "lo": 1.05,
+            "hi": 1.49,
+            "far": 24.0,
+            "passes": false
+          },
+          {
+            "id": "A1",
+            "name": "dmmulroy/anti-slop",
+            "kind": "anti-slop",
+            "oe": 1.21,
+            "lo": 1.05,
+            "hi": 1.39,
+            "far": 23.5,
+            "passes": false
+          },
+          {
+            "id": "B3js",
+            "name": "Trellis line checks",
+            "kind": "trellis",
+            "oe": 1.03,
+            "lo": 0.82,
+            "hi": 1.26,
+            "far": 10.3,
+            "passes": false
+          },
+          {
+            "id": "A4",
+            "name": "eslint-plugin-ai-guard",
+            "kind": "anti-slop",
+            "oe": 0.82,
+            "lo": 0.71,
+            "hi": 0.94,
+            "far": 15.2,
+            "passes": false
+          }
+        ]
+      },
+      {
+        "lang": "Python",
+        "prs": 2120,
+        "packs": [
+          {
+            "id": "B3py",
+            "name": "Trellis line checks",
+            "kind": "trellis",
+            "oe": 1.02,
+            "lo": 0.68,
+            "hi": 1.48,
+            "far": 8.0,
+            "passes": false
+          },
+          {
+            "id": "B2",
+            "name": "Ruff defaults",
+            "kind": "stock",
+            "oe": 1.02,
+            "lo": 0.85,
+            "hi": 1.2,
+            "far": 28.0,
+            "passes": false
+          },
+          {
+            "id": "P1",
+            "name": "SlopCodeBench Ruff codes",
+            "kind": "anti-slop",
+            "oe": 1.0,
+            "lo": 0.93,
+            "hi": 1.08,
+            "far": 27.4,
+            "passes": false
+          }
+        ]
+      }
+    ]
   }
 }
