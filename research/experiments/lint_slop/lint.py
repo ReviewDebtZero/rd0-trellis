@@ -64,7 +64,9 @@ def parse(kind, out, base=""):
             for m in f["messages"]:
                 if m.get("fatal"):
                     r[0] = False
-                elif m.get("ruleId"):  # rule-less messages are unused-directive reports, not findings
+                elif m.get("ruleId") and not m.get("message", "").startswith("Definition for rule"):
+                    # rule-less messages are unused-directive reports; "Definition for rule ... was not found" comes
+                    # from a disable comment naming a plugin the pack does not load. Neither is a pack finding.
                     r[1].append([m["line"], m["ruleId"]])
     elif kind == "oxlint":
         for x in d.get("diagnostics", []):
