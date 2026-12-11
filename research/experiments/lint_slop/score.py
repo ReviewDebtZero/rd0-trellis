@@ -354,6 +354,7 @@ for lg in ("js", "py"):
 out["H1_any_anti_slop_pack_passes"] = any(
     m.get("passes") and m["evaluable"] for L in out["languages"].values() for k, m in L["packs"].items() if k in ANTI
 )
+Path(a.out).parent.mkdir(parents=True, exist_ok=True)
 Path(a.out).write_text(json.dumps(out, indent=1))
 print(
     json.dumps(

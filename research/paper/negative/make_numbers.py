@@ -45,8 +45,14 @@ def n(x):
     return f"{x:,}".replace(",", "{,}")
 
 
+def end(x):
+    # a bound that rounds to 1.00 or 0.00 but lies on one side of it keeps a third decimal
+    near = f"{x:.2f}" in ("1.00", "0.00", "-0.00") and round(x, 3) not in (1.0, 0.0)
+    return f"{x:.3f}" if near else f"{x:.2f}"
+
+
 def ci(c):
-    return f"[{c[0]:.2f}, {c[1]:.2f}]"
+    return f"[{end(c[0])}, {end(c[1])}]"
 
 
 macros = {
@@ -237,6 +243,13 @@ def rule_macro(name, k, lg, rk):
     macros[f"rulefa{name}"] = f"{rm['false_alarms_per_100_prs']:.1f}"
 
 
+rule_macro("AnyCf", "A2", "js", "typescript(no-explicit-any)")
+rule_macro("PLC", "P1", "py", "PLC0415")
+macros["sizeAdjMax"] = (
+    f"{max(abs(m['oe'] - m['undone'] / L['base_undone']) for L in full['languages'].values() for m in L['packs'].values() if m.get('oe') is not None):.2f}"
+)
+
+
 for name, k, lg, rk in (
     ("Spacing", "A1", "js", "anti-slop(require-readable-spacing)"),
     ("Mocking", "A1", "js", "anti-slop(no-module-mocking)"),
@@ -298,6 +311,8 @@ if robp.exists():
                 macros[f"{tag}fa{r}"] = f"{m['false_alarms_per_100_prs']:.1f}"
                 if m.get("oe_minus_stock_ci"):
                     macros[f"{tag}d{r}"] = ci(m["oe_minus_stock_ci"])
+                if m.get("oe_minus_stock_ci_bonferroni"):
+                    macros[f"{tag}db{r}"] = ci(m["oe_minus_stock_ci_bonferroni"])
     fp = full["languages"]
     macros["fineMaxDelta"] = (
         f"{max(abs(m['oe'] - fp[lg]['packs'][k]['oe']) for lg, L in rob['fine']['languages'].items() for k, m in L['packs'].items()):.2f}"
@@ -319,7 +334,7 @@ for lg, title in (("js", "JavaScript / TypeScript"), ("py", "Python")):
         tag = k if k[0] in "AP" else f"{k[:2]} (base)"
         star = "$^\\dagger$" if s == "half" else ""
         rows.append(
-            f"{SHORT[k]}{star} & {tag} & {m['oe']:.2f} {ci(m['oe_ci'])} & {m['false_alarms_per_100_prs']:.1f}\\\\"
+            f"{SHORT[k]}{star} & {tag} & {m['oe']:.2f} {ci(m['oe_ci']) if m['oe_ci'] != [0, 0] else '(none undone)'} & {m['false_alarms_per_100_prs']:.1f}\\\\"
         )
 (GEN / "tab_main.tex").write_text("\n".join(rows) + "\n")
 

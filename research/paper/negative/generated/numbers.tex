@@ -244,7 +244,7 @@
 \newcommand{\faBtwohalf}{29.4}
 \newcommand{\flagprsBtwohalf}{73\%}
 \newcommand{\soneBtwohalf}{1.51}
-\newcommand{\soneciBtwohalf}{[1.00, 2.06]}
+\newcommand{\soneciBtwohalf}{[1.004, 2.06]}
 \newcommand{\revBtwohalf}{1.08}
 \newcommand{\revciBtwohalf}{[0.21, 2.22]}
 \newcommand{\revnBtwohalf}{6}
@@ -290,7 +290,7 @@
 \newcommand{\nrulesAtwo}{89}
 \newcommand{\flagunitsAtwo}{226{,}909}
 \newcommand{\ownoeAtwo}{0.80}
-\newcommand{\ownoeciAtwo}{[0.64, 1.00]}
+\newcommand{\ownoeciAtwo}{[0.64, 0.999]}
 \newcommand{\ownunitsAtwo}{15{,}812}
 \newcommand{\ownshareAtwo}{7\%}
 \newcommand{\topshareAthree}{48\%}
@@ -322,6 +322,15 @@
 \newcommand{\topshareBthreepy}{44\%}
 \newcommand{\nrulesBthreepy}{3}
 \newcommand{\flagunitsBthreepy}{2{,}351}
+\newcommand{\ruleAnyCf}{1.86}
+\newcommand{\ruleciAnyCf}{[1.26, 2.52]}
+\newcommand{\rulenAnyCf}{10{,}262}
+\newcommand{\rulefaAnyCf}{8.4}
+\newcommand{\rulePLC}{1.68}
+\newcommand{\ruleciPLC}{[1.36, 2.04]}
+\newcommand{\rulenPLC}{9{,}439}
+\newcommand{\rulefaPLC}{16.9}
+\newcommand{\sizeAdjMax}{0.01}
 \newcommand{\ruleSpacing}{1.28}
 \newcommand{\ruleciSpacing}{[1.05, 1.53]}
 \newcommand{\rulenSpacing}{197{,}922}
@@ -394,18 +403,22 @@
 \newcommand{\netciAone}{[1.14, 1.64]}
 \newcommand{\netfaAone}{30.9}
 \newcommand{\netdAone}{[-0.76, -0.11]}
+\newcommand{\netdbAone}{[-0.88, -0.05]}
 \newcommand{\netAtwo}{1.49}
 \newcommand{\netciAtwo}{[1.20, 1.85]}
 \newcommand{\netfaAtwo}{30.9}
 \newcommand{\netdAtwo}{[-0.56, -0.11]}
+\newcommand{\netdbAtwo}{[-0.64, -0.04]}
 \newcommand{\netAthree}{1.80}
 \newcommand{\netciAthree}{[0.94, 2.73]}
 \newcommand{\netfaAthree}{23.7}
 \newcommand{\netdAthree}{[-1.08, 1.05]}
+\newcommand{\netdbAthree}{[-1.38, 1.40]}
 \newcommand{\netAfour}{0.89}
 \newcommand{\netciAfour}{[0.73, 1.08]}
 \newcommand{\netfaAfour}{15.4}
 \newcommand{\netdAfour}{[-1.51, -0.38]}
+\newcommand{\netdbAfour}{[-1.65, -0.27]}
 \newcommand{\netBone}{1.82}
 \newcommand{\netciBone}{[1.36, 2.34]}
 \newcommand{\netfaBone}{23.1}
@@ -417,6 +430,7 @@
 \newcommand{\netciPone}{[0.97, 1.14]}
 \newcommand{\netfaPone}{35.1}
 \newcommand{\netdPone}{[-0.44, -0.01]}
+\newcommand{\netdbPone}{[-0.44, -0.01]}
 \newcommand{\netBtwo}{1.27}
 \newcommand{\netciBtwo}{[1.05, 1.52]}
 \newcommand{\netfaBtwo}{32.3}
@@ -428,18 +442,22 @@
 \newcommand{\fineciAone}{[1.05, 1.39]}
 \newcommand{\finefaAone}{23.5}
 \newcommand{\finedAone}{[-0.49, -0.03]}
+\newcommand{\finedbAone}{[-0.55, 0.01]}
 \newcommand{\fineAtwo}{1.25}
 \newcommand{\fineciAtwo}{[1.05, 1.49]}
 \newcommand{\finefaAtwo}{24.0}
 \newcommand{\finedAtwo}{[-0.37, -0.05]}
+\newcommand{\finedbAtwo}{[-0.42, -0.01]}
 \newcommand{\fineAthree}{1.31}
 \newcommand{\fineciAthree}{[0.73, 1.90]}
 \newcommand{\finefaAthree}{21.9}
 \newcommand{\finedAthree}{[-0.81, 0.52]}
+\newcommand{\finedbAthree}{[-0.99, 0.79]}
 \newcommand{\fineAfour}{0.76}
 \newcommand{\fineciAfour}{[0.65, 0.88]}
 \newcommand{\finefaAfour}{14.4}
 \newcommand{\finedAfour}{[-1.09, -0.34]}
+\newcommand{\finedbAfour}{[-1.18, -0.26]}
 \newcommand{\fineBone}{1.46}
 \newcommand{\fineciBone}{[1.16, 1.82]}
 \newcommand{\finefaBone}{19.8}
@@ -451,6 +469,7 @@
 \newcommand{\fineciPone}{[0.93, 1.09]}
 \newcommand{\finefaPone}{27.4}
 \newcommand{\finedPone}{[-0.19, 0.18]}
+\newcommand{\finedbPone}{[-0.19, 0.18]}
 \newcommand{\fineBtwo}{1.02}
 \newcommand{\fineciBtwo}{[0.85, 1.21]}
 \newcommand{\finefaBtwo}{28.0}
@@ -461,19 +480,23 @@
 \newcommand{\cluAone}{1.21}
 \newcommand{\cluciAone}{[1.02, 1.42]}
 \newcommand{\clufaAone}{23.5}
-\newcommand{\cludAone}{[-0.52, 0.00]}
+\newcommand{\cludAone}{[-0.52, 0.003]}
+\newcommand{\cludbAone}{[-0.60, 0.05]}
 \newcommand{\cluAtwo}{1.25}
 \newcommand{\cluciAtwo}{[1.04, 1.49]}
 \newcommand{\clufaAtwo}{24.0}
 \newcommand{\cludAtwo}{[-0.41, -0.03]}
+\newcommand{\cludbAtwo}{[-0.46, 0.003]}
 \newcommand{\cluAthree}{1.31}
 \newcommand{\cluciAthree}{[0.67, 2.06]}
 \newcommand{\clufaAthree}{21.9}
 \newcommand{\cludAthree}{[-0.94, 0.67]}
+\newcommand{\cludbAthree}{[-1.17, 1.02]}
 \newcommand{\cluAfour}{0.76}
 \newcommand{\cluciAfour}{[0.63, 0.89]}
 \newcommand{\clufaAfour}{14.4}
 \newcommand{\cludAfour}{[-1.11, -0.35]}
+\newcommand{\cludbAfour}{[-1.22, -0.27]}
 \newcommand{\cluBone}{1.46}
 \newcommand{\cluciBone}{[1.14, 1.82]}
 \newcommand{\clufaBone}{19.8}
@@ -485,6 +508,7 @@
 \newcommand{\cluciPone}{[0.92, 1.08]}
 \newcommand{\clufaPone}{27.4}
 \newcommand{\cludPone}{[-0.25, 0.18]}
+\newcommand{\cludbPone}{[-0.25, 0.18]}
 \newcommand{\cluBtwo}{1.02}
 \newcommand{\cluciBtwo}{[0.85, 1.24]}
 \newcommand{\clufaBtwo}{28.0}
@@ -496,18 +520,22 @@
 \newcommand{\nuciAone}{[1.05, 1.39]}
 \newcommand{\nufaAone}{23.5}
 \newcommand{\nudAone}{[-0.97, -0.36]}
+\newcommand{\nudbAone}{[-1.03, -0.27]}
 \newcommand{\nuAtwo}{1.25}
 \newcommand{\nuciAtwo}{[1.05, 1.49]}
 \newcommand{\nufaAtwo}{24.0}
 \newcommand{\nudAtwo}{[-0.87, -0.36]}
+\newcommand{\nudbAtwo}{[-0.94, -0.30]}
 \newcommand{\nuAthree}{1.31}
 \newcommand{\nuciAthree}{[0.74, 1.90]}
 \newcommand{\nufaAthree}{21.9}
 \newcommand{\nudAthree}{[-1.23, 0.10]}
+\newcommand{\nudbAthree}{[-1.43, 0.28]}
 \newcommand{\nuAfour}{0.76}
 \newcommand{\nuciAfour}{[0.65, 0.88]}
 \newcommand{\nufaAfour}{14.4}
 \newcommand{\nudAfour}{[-1.57, -0.64]}
+\newcommand{\nudbAfour}{[-1.72, -0.55]}
 \newcommand{\nuBone}{1.87}
 \newcommand{\nuciBone}{[1.45, 2.31]}
 \newcommand{\nufaBone}{18.4}
@@ -519,6 +547,7 @@
 \newcommand{\nuciPone}{[0.93, 1.08]}
 \newcommand{\nufaPone}{27.4}
 \newcommand{\nudPone}{[-0.21, 0.18]}
+\newcommand{\nudbPone}{[-0.21, 0.18]}
 \newcommand{\nuBtwo}{1.02}
 \newcommand{\nuciBtwo}{[0.85, 1.20]}
 \newcommand{\nufaBtwo}{28.0}
