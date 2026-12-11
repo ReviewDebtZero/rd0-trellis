@@ -146,6 +146,19 @@ All logged before any outcome was computed.
    (for example `react-hooks/exhaustive-deps` under ai-guard). They are not findings of any rule the pack runs.
    `lint.py` now drops them; A3, A4 and B1 were re-linted and all results re-scored. The outcome, metrics and pass
    bar are unchanged. Old and new numbers are reported in `RESULTS.md`.
+6. 2026-12-11, analyses added after an internal review of the paper draft, after the results were seen. None
+   changes the outcome, metrics, pass bar or any pre-registered number. (a) Paired bootstrap differences from the
+   stock linter on S1, review and S2 (Amendment 1 promised a stock comparison without fixing its form). (b)
+   Bonferroni-adjusted intervals for the comparisons with stock. (c) False alarms per 100 merged PRs, next to the
+   pre-registered per-100-PRs rate. (d) Four exploratory robustness runs of `score.py`, collected in
+   `results/lint_slop_v1_robustness.json` by `robustness.py`: `--net` (per-commit net counts from
+   `prepare_net.py`, so that a line moved within one commit no longer counts as undone), `--fine-bins` (the >1000
+   bin split at 5,000 and 20,000), `--cluster-repo` (bootstrap over repositories) and `--drop-rule B1:no-undef`.
+   (e) The exploratory own-rule subset of A1 no longer includes the stock Oxlint rule `no-accumulating-spread`,
+   which the pack enables but did not write. (f) `score.py --subset-seed` now also restricts the parsed-file
+   counts to the half; before, they counted all PRs. (g) slopgate's unevaluated-file counts, previously only in
+   the run log's summary line, are copied by hand into `results/lint_slop_v1_sg_coverage.json`; placed next to the
+   lint output as `SG_coverage.json`, `score.py` copies them into the results.
 
 ## Amendment 1: sensitivity outcomes (2026-12-06)
 

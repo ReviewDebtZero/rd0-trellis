@@ -1,6 +1,6 @@
 # Does lint catch slop? Results
 
-**Answer on the pre-registered outcome: no.** None of the seven anti-slop packs passes the bar fixed in
+**Answer on the pre-registered outcome: no.** None of the six anti-slop packs passes the bar fixed in
 `PREREG.md`. Lines they flag are only slightly more likely to be undone later in the PR than PR size alone
 predicts (O/E 0.76 to 1.31). No anti-slop pack clearly beats stock ESLint recommended (1.46). Every method we ran
 on all PRs, including the Trellis baseline, flags merged PRs where nothing it flagged was touched again 8 to 28
@@ -76,9 +76,14 @@ Both checks were written into `PREREG.md` before their data was fetched. Full ro
   Python. Strict join: stock ESLint 2.89 [1.57, 4.38] (43 commented lines), anti-slop 1.56 [1.10, 2.09] (76),
   Cloudflare 1.51 [0.99, 2.08] (62), Factory 2.86 [1.57, 4.42] (16). S2, the looser join: Factory 1.73
   [1.09, 2.45], stock 1.53 [0.91, 2.21], anti-slop 1.31 [1.02, 1.60], Cloudflare 1.06 [0.80, 1.37].
-- **No change to the verdict.** False alarms do not depend on which outcome is used, so no pack passes under any of
-  the three outcomes. No anti-slop pack's interval sits above stock ESLint's on any outcome; on S1 (Cloudflare, 1.22
-  against 1.20) and S2 (Factory, 1.73 against 1.53) one pack's point estimate is higher, with overlapping intervals.
+- **Passes under amendment 1** (O/E at least 1.5, lower end above 1; false alarms not defined for these outcomes):
+  anti-slop on review comments (76 lines), Factory on review comments (16) and on S2 (28), stock ESLint on review
+  comments (43), and Ruff defaults on S1. These are sensitivity findings; the primary verdict is unchanged.
+- **Paired comparison with stock** (added after review, deviation 6). No anti-slop pack's paired bootstrap
+  difference from the stock linter lies above 0 on any of the three outcomes. Seven lie below: Factory on S1
+  [-0.48, -0.05]; anti-slop, Cloudflare and ai-guard on review comments; Cloudflare and ai-guard on S2;
+  SlopCodeBench's codes against Ruff defaults on S1 [-0.79, -0.26]. Where an anti-slop pack has the higher point
+  estimate (Cloudflare on S1, Factory on S2), the difference interval includes 0.
 
 ## What this means
 
@@ -86,7 +91,8 @@ Both checks were written into `PREREG.md` before their data was fetched. Full ro
   reaches 1.5.
 - **H2 (anti-slop beats stock): rejected.** anti-slop and Cloudflare's config score below stock ESLint
   recommended, with the 95% interval of the difference entirely below 0 ([-0.49, -0.03] and [-0.37, -0.05]).
-  Factory's rules are indistinguishable from stock ([-0.81, 0.52]). Lines flagged by ai-guard are undone *less*
+  With a Bonferroni adjustment over the four JS/TS comparisons, Cloudflare and ai-guard stay below stock and
+  anti-slop's interval reaches 0 ([-0.55, 0.01]). Factory's rules are indistinguishable from stock ([-0.81, 0.52]). Lines flagged by ai-guard are undone *less*
   often than an average added line. SlopCodeBench's Ruff selection is indistinguishable from Ruff defaults.
 - **Size matters more than the rule.** Small PRs undo a larger share of their lines (17.5% in PRs under 51 added
   lines against 11.4% in PRs over 1,000). Raw undone rates without size bins would overstate every pack.
@@ -96,6 +102,20 @@ Both checks were written into `PREREG.md` before their data was fetched. Full ro
 A few single rules pass the bar on their own, for example ESLint's `no-useless-escape` and `no-control-regex`,
 ai-guard's `no-unsanitized-html`, and Ruff's `E722` (bare `except`). These are exploratory: 23 of the 485
 pack-rule pairs with at least 30 flagged lines pass, and with that many tests some will pass by chance. They are leads for a follow-up pre-registration, not results.
+
+## Robustness checks (exploratory, deviation 6)
+
+From `results/lint_slop_v1_robustness.json`, full sample, run after the results were seen.
+
+| Check | What changes |
+|---|---|
+| Per-commit net outcome (`--net`): a line moved within one commit no longer counts as undone | Base rates fall to 7.6% (JS/TS) and 6.6% (Python); O/Es rise. Stock ESLint 1.82 [1.36, 2.34] now meets the O/E part of the bar; no method meets the false-alarm limit (9 to 35 per 100 PRs). anti-slop, Cloudflare and ai-guard stay below stock; SlopCodeBench falls below Ruff defaults (Ruff 1.27 [1.05, 1.52]). |
+| Finer size bins (`--fine-bins`) | No O/E moves by more than 0.02. |
+| Bootstrap over repositories (`--cluster-repo`) | Wider intervals. Cloudflare and ai-guard stay below stock; anti-slop's difference reaches 0 ([-0.52, 0.00]). |
+| Stock ESLint without `no-undef` (`--drop-rule B1:no-undef`) | Stock ESLint 1.87 [1.45, 2.31]; all four JS/TS anti-slop packs' differences from it are below 0 except Factory's ([-1.23, 0.10]). |
+
+Not tried: weighting each PR equally, and a check that removals come in a later commit (AIDev has no commit order
+we could rely on).
 
 ## What this does not show
 
@@ -111,13 +131,15 @@ pack-rule pairs with at least 30 flagged lines pass, and with that many tests so
 
 ## Deviations
 
-Five, all logged in `PREREG.md`. Four were logged before scoring: a harness fix for unused-directive messages,
+Six, all logged in `PREREG.md`. Four were logged before scoring: a harness fix for unused-directive messages,
 Haiku quoted as aggregate context only, Ruff ignoring `DOC` without preview, and slopgate run on a seeded half of
 the PRs because of its runtime (kill criterion K4). The fifth (2026-12-11) was found after the results were seen:
 ESLint's "Definition for rule ... was not found" messages, raised by a disable comment that names a plugin the pack
 does not load, had been counted as findings of A3, A4 and B1. They are not pack findings; the three packs were
 re-linted and every number above is from the corrected run. Before the fix, ai-guard's O/E was 0.82 and its S1
-O/E 1.26; stock ESLint's primary O/E (1.46) did not change and no pass/fail verdict changed.
+O/E 1.26; stock ESLint's primary O/E (1.46) did not change and no pass/fail verdict changed. The sixth (2026-12-11) adds the
+paired sensitivity comparisons, Bonferroni intervals, false alarms per merged PR and the robustness checks above,
+all after the results were seen; none changes a pre-registered number.
 
 ## Context: the Claude Haiku baseline
 

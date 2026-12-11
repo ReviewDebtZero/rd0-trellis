@@ -14,6 +14,15 @@ python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lin
   research/results/lint_slop_v1.json --skip SG --head ~/lintslop/run/head
 python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files ~/lintslop/run/lint \
   research/results/lint_slop_v1_half.json --subset-seed 1 --head ~/lintslop/run/head
+python research/experiments/lint_slop/sample_ids.py ~/aidev ~/lintslop/run/files research/experiments/lint_slop/sample_ids.csv
+# Exploratory robustness runs (deviation 6), each with --skip SG on the full sample:
+python research/experiments/lint_slop/prepare_net.py ~/aidev ~/lintslop/run/net.pkl
+for x in "net --net $HOME/lintslop/run/net.pkl" "fine --fine-bins" "cluster --cluster-repo" "noundef --drop-rule B1:no-undef"; do
+  set -- $x; n=$1; shift
+  python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lintslop/run/files ~/lintslop/run/lint \
+    ~/lintslop/robust/$n.json --skip SG "$@"
+done
+python research/experiments/lint_slop/robustness.py ~/lintslop/robust research/results/lint_slop_v1_robustness.json
 python research/experiments/lint_slop/report.py research/results/lint_slop_v1.json \
   research/results/lint_slop_v1_half.json research/experiments/lint_slop/TABLES.md
 python research/experiments/lint_slop/figs.py research/results/lint_slop_v1.json research/experiments/lint_slop/figures
