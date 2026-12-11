@@ -140,6 +140,12 @@ All logged before any outcome was computed.
    and `score.py`). Its numbers, and the baselines it is compared with, are scored on that half only. Before
    this, 13 slopgate runs printed no JSON. `lint.py` now records stderr for such runs, and their files count as
    not evaluated.
+5. 2026-12-11, harness fix found after the results were seen (during the claim audit for the paper). ESLint
+   reports "Definition for rule '<plugin>/<rule>' was not found" when a file has a disable comment naming a plugin
+   the pack does not load. These messages carry a rule id, so `lint.py` counted them as findings of A3, A4 and B1
+   (for example `react-hooks/exhaustive-deps` under ai-guard). They are not findings of any rule the pack runs.
+   `lint.py` now drops them; A3, A4 and B1 were re-linted and all results re-scored. The outcome, metrics and pass
+   bar are unchanged. Old and new numbers are reported in `RESULTS.md`.
 
 ## Amendment 1: sensitivity outcomes (2026-12-06)
 

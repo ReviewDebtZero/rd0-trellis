@@ -8,12 +8,12 @@ Sample: 12,000 AIDev PRs (8,213 merged), 175,013 JS/TS and Python file versions,
 
 | Pack | Id | Flagged lines | PRs flagged | Undone | O/E [95% CI] | False alarms /100 PRs | Review-comment O/E [95% CI] | Parsed | Passes | O/E minus stock [95% CI] |
 |---|---|---:|---:|---:|---|---:|---|---:|---|---|
-| stock ESLint recommended | B1 | 79,580 | 2,384 | 17.1% | 1.46 [1.16, 1.83] | 20.1 | 2.93 [1.61, 4.39] | 99.7% | no |  |
-| @factory/eslint-plugin rules | A3 | 36,284 | 2,088 | 15.2% | 1.31 [0.76, 1.88] | 21.9 | 2.89 [1.62, 4.39] | 99.7% | no | [-0.80, 0.50] |
+| stock ESLint recommended | B1 | 78,829 | 2,354 | 17.1% | 1.46 [1.16, 1.83] | 19.8 | 2.89 [1.57, 4.38] | 99.7% | no |  |
+| @factory/eslint-plugin rules | A3 | 34,851 | 2,024 | 15.3% | 1.31 [0.74, 1.90] | 21.9 | 2.86 [1.57, 4.42] | 99.7% | no | [-0.81, 0.52] |
 | @cloudflare/oxlint-config | A2 | 226,909 | 3,417 | 14.7% | 1.25 [1.05, 1.49] | 24.0 | 1.51 [0.99, 2.08] | 99.2% | no | [-0.37, -0.05] |
-| anti-slop (oxlint) | A1 | 262,999 | 3,534 | 14.1% | 1.21 [1.05, 1.39] | 23.5 | 1.56 [1.10, 2.09] | 99.4% | no | [-0.48, -0.03] |
+| anti-slop (oxlint) | A1 | 262,999 | 3,534 | 14.1% | 1.21 [1.05, 1.39] | 23.5 | 1.56 [1.10, 2.09] | 99.4% | no | [-0.49, -0.03] |
 | Trellis line checks | B3js | 7,046 | 993 | 12.1% | 1.03 [0.82, 1.26] | 10.3 | 3.20 [0.73, 6.73] |  | no |  |
-| eslint-plugin-ai-guard | A4 | 11,641 | 1,462 | 9.7% | 0.82 [0.71, 0.94] | 15.2 | 0.94 [0.00, 2.28] | 99.7% | no | [-1.05, -0.29] |
+| eslint-plugin-ai-guard | A4 | 10,175 | 1,331 | 8.9% | 0.76 [0.65, 0.88] | 14.4 | 0.55 [0.00, 1.78] | 99.7% | no | [-1.10, -0.35] |
 
 Undone share by PR size (added lines):
 
@@ -23,21 +23,21 @@ Undone share by PR size (added lines):
 | PRs | 630 | 834 | 1,132 | 1,780 |
 | A1 | 19.2% | 17.4% | 16.2% | 13.9% |
 | A2 | 18.9% | 17.8% | 16.1% | 14.5% |
-| A3 | 14.5% | 20.7% | 14.6% | 15.2% |
-| A4 | 10.5% | 23.6% | 13.7% | 9.2% |
-| B1 | 25.1% | 18.7% | 17.7% | 17.0% |
+| A3 | 14.9% | 14.3% | 14.1% | 15.3% |
+| A4 | 10.3% | 10.0% | 12.2% | 8.7% |
+| B1 | 24.9% | 17.1% | 17.7% | 17.1% |
 | B3js | 21.4% | 14.9% | 14.5% | 11.8% |
 
 Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (1,095,359 lines, 20.7% gone). Review: line got an inline review comment (strict join; 1.8 per 10,000 lines). S2: looser review join.
 
 | Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
 |---|---|---|---:|---|---:|---|
-| stock ESLint recommended | B1 | 1.22 [1.07, 1.38] | 21,058 | 2.93 [1.61, 4.39] | 44 | 1.54 [0.92, 2.22] |
-| @factory/eslint-plugin rules | A3 | 1.00 [0.84, 1.17] | 12,363 | 2.89 [1.62, 4.39] | 17 | 1.76 [1.14, 2.49] |
+| stock ESLint recommended | B1 | 1.20 [1.06, 1.36] | 20,759 | 2.89 [1.57, 4.38] | 43 | 1.53 [0.91, 2.21] |
+| @factory/eslint-plugin rules | A3 | 0.94 [0.78, 1.11] | 11,816 | 2.86 [1.57, 4.42] | 16 | 1.73 [1.09, 2.45] |
 | @cloudflare/oxlint-config | A2 | 1.22 [1.15, 1.29] | 62,451 | 1.51 [0.99, 2.08] | 62 | 1.06 [0.80, 1.37] |
 | anti-slop (oxlint) | A1 | 1.19 [1.13, 1.26] | 70,305 | 1.56 [1.10, 2.09] | 76 | 1.31 [1.02, 1.60] |
 | Trellis line checks | B3js | 1.17 [0.89, 1.49] | 2,017 | 3.20 [0.73, 6.73] | 4 | 2.49 [0.93, 4.53] |
-| eslint-plugin-ai-guard | A4 | 1.26 [1.07, 1.49] | 3,524 | 0.94 [0.00, 2.28] | 2 | 0.48 [0.00, 1.09] |
+| eslint-plugin-ai-guard | A4 | 1.07 [0.92, 1.25] | 2,974 | 0.55 [0.00, 1.78] | 1 | 0.19 [0.00, 0.61] |
 
 Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
 
@@ -104,13 +104,13 @@ Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, n
 
 | Pack | Id | Flagged lines | PRs flagged | Undone | O/E [95% CI] | False alarms /100 PRs | Review-comment O/E [95% CI] | Parsed | Passes | O/E minus stock [95% CI] |
 |---|---|---:|---:|---:|---|---:|---|---:|---|---|
-| stock ESLint recommended | B1 | 39,744 | 1,201 | 18.7% | 1.67 [1.16, 2.21] | 20.8 | 2.42 [1.16, 4.12] | 99.7% | no |  |
-| @cloudflare/oxlint-config | A2 | 118,560 | 1,700 | 15.4% | 1.38 [1.02, 1.77] | 23.4 | 1.49 [0.93, 2.13] | 99.2% | no | [-0.51, -0.08] |
-| anti-slop (oxlint) | A1 | 132,423 | 1,755 | 14.2% | 1.26 [1.01, 1.55] | 23.7 | 1.50 [1.00, 2.07] | 99.4% | no | [-0.72, -0.09] |
+| stock ESLint recommended | B1 | 39,470 | 1,183 | 18.7% | 1.67 [1.15, 2.22] | 20.5 | 2.45 [1.17, 4.17] | 99.7% | no |  |
+| @cloudflare/oxlint-config | A2 | 118,560 | 1,700 | 15.4% | 1.38 [1.02, 1.77] | 23.4 | 1.49 [0.93, 2.13] | 99.2% | no | [-0.52, -0.07] |
+| anti-slop (oxlint) | A1 | 132,423 | 1,755 | 14.2% | 1.26 [1.01, 1.55] | 23.7 | 1.50 [1.00, 2.07] | 99.4% | no | [-0.73, -0.09] |
 | Trellis line checks | B3js | 3,490 | 514 | 11.9% | 1.06 [0.78, 1.45] | 10.3 | 2.93 [0.00, 7.89] |  | no |  |
-| eslint-plugin-ai-guard | A4 | 5,615 | 744 | 10.6% | 0.94 [0.77, 1.13] | 15.6 | 0.91 [0.00, 3.02] | 99.7% | no | [-1.37, -0.12] |
-| @factory/eslint-plugin rules | A3 | 15,040 | 1,033 | 8.3% | 0.75 [0.55, 1.00] | 22.2 | 3.12 [1.12, 5.43] | 99.7% | no | [-1.59, -0.30] |
-| slopgate | A5 | 36 | 14 | 0.0% | 0.00 [0.00, 0.00] | 0.4 | 0.00 [0.00, 0.00] | 98.3% | no | [-2.21, -1.16] |
+| eslint-plugin-ai-guard | A4 | 5,037 | 669 | 9.8% | 0.88 [0.69, 1.08] | 14.7 | 1.09 [0.00, 3.50] | 99.7% | no | [-1.43, -0.18] |
+| @factory/eslint-plugin rules | A3 | 14,475 | 997 | 8.0% | 0.72 [0.51, 0.97] | 22.2 | 3.35 [1.23, 5.78] | 99.7% | no | [-1.63, -0.32] |
+| slopgate | A5 | 36 | 14 | 0.0% | 0.00 [0.00, 0.00] | 0.4 | 0.00 [0.00, 0.00] | 98.3% | no | [-2.22, -1.15] |
 
 Undone share by PR size (added lines):
 
@@ -120,22 +120,22 @@ Undone share by PR size (added lines):
 | PRs | 309 | 417 | 584 | 886 |
 | A1 | 18.4% | 18.0% | 15.2% | 14.0% |
 | A2 | 20.8% | 17.9% | 16.6% | 15.2% |
-| A3 | 21.6% | 26.5% | 14.0% | 7.7% |
-| A4 | 15.0% | 28.6% | 13.2% | 10.0% |
+| A3 | 22.6% | 16.8% | 13.1% | 7.5% |
+| A4 | 14.3% | 8.7% | 10.9% | 9.7% |
 | A5 |  |  | 0.0% | 0.0% |
-| B1 | 24.6% | 18.6% | 19.3% | 18.7% |
+| B1 | 23.8% | 15.7% | 19.2% | 18.7% |
 | B3js | 35.3% | 13.2% | 14.8% | 11.6% |
 
 Sensitivity (amendment 1). S1: line survived its merged PR but is gone from the default branch today (554,098 lines, 21.6% gone). Review: line got an inline review comment (strict join; 1.8 per 10,000 lines). S2: looser review join.
 
 | Pack | Id | S1 O/E [95% CI] | S1 lines | Review O/E [95% CI] | Commented lines | S2 O/E [95% CI] |
 |---|---|---|---:|---|---:|---|
-| stock ESLint recommended | B1 | 1.20 [1.02, 1.43] | 10,186 | 2.42 [1.16, 4.12] | 18 | 1.58 [0.80, 2.57] |
+| stock ESLint recommended | B1 | 1.17 [0.99, 1.41] | 10,076 | 2.45 [1.17, 4.17] | 18 | 1.60 [0.81, 2.60] |
 | @cloudflare/oxlint-config | A2 | 1.22 [1.12, 1.33] | 32,961 | 1.49 [0.93, 2.13] | 31 | 1.07 [0.76, 1.45] |
 | anti-slop (oxlint) | A1 | 1.21 [1.10, 1.32] | 37,287 | 1.50 [1.00, 2.07] | 36 | 1.43 [1.12, 1.79] |
 | Trellis line checks | B3js | 1.10 [0.71, 1.57] | 1,130 | 2.93 [0.00, 7.89] | 2 | 1.53 [0.00, 3.52] |
-| eslint-plugin-ai-guard | A4 | 1.27 [1.01, 1.62] | 1,608 | 0.91 [0.00, 3.02] | 1 | 0.32 [0.00, 1.02] |
-| @factory/eslint-plugin rules | A3 | 1.03 [0.85, 1.23] | 5,256 | 3.12 [1.12, 5.43] | 8 | 1.89 [0.87, 3.01] |
+| eslint-plugin-ai-guard | A4 | 1.12 [0.91, 1.36] | 1,408 | 1.09 [0.00, 3.50] | 1 | 0.38 [0.00, 1.21] |
+| @factory/eslint-plugin rules | A3 | 0.98 [0.82, 1.18] | 5,058 | 3.35 [1.23, 5.78] | 8 | 2.03 [0.93, 3.26] |
 | slopgate | A5 | 0.70 [0.00, 4.71] | 20 | 0.00 [0.00, 0.00] | 0 | 0.00 [0.00, 0.00] |
 
 Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, not a headline:
@@ -152,9 +152,6 @@ Rules (at least 30 flagged lines) that pass the bar on their own. Exploratory, n
 | A1 | `eslint(no-useless-escape)` | 112 | 2.75 [1.21, 4.37] | 0.77 |
 | A2 | `eslint(no-useless-escape)` | 112 | 2.75 [1.21, 4.37] | 0.77 |
 | B1 | `no-useless-escape` | 118 | 2.62 [1.12, 4.24] | 0.82 |
-| A3 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
-| A4 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
-| B1 | `react-hooks/exhaustive-deps` | 41 | 2.56 [1.45, 3.90] | 0.64 |
 | B1 | `no-useless-assignment` | 266 | 1.77 [1.26, 2.27] | 2.28 |
 | A2 | `eslint(no-useless-assignment)` | 254 | 1.61 [1.14, 2.13] | 2.23 |
 

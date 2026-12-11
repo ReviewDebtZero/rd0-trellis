@@ -30,6 +30,14 @@ PACKS = {  # id -> (language, source file, label)
 }
 STOCK = {"js": "B1", "py": "B2"}
 ANTI = {"A1", "A2", "A3", "A4", "A5", "P1", "P2"}
+# Exploratory (added after the primary results): the rules a pack wrote itself, without the stock rules it also runs.
+OWN = {
+    "A1": ("anti-slop(", "oxc(no-accumulating-spread)"),
+    "A2": ("quality(",),
+    "A3": ("@factory/",),
+    "A4": ("ai-guard/",),
+    "P2": ("py/",),
+}
 
 
 def lang(path):
@@ -277,6 +285,9 @@ def score_language(lg, rng):
                 rm, _ = metrics(us)
                 rm.pop("bins")
                 m["rules"][rule] = rm
+        if pk in OWN:
+            own = set().union(*(us for rule, us in rules.items() if rule.startswith(OWN[pk])))
+            m["own_rules"], _ = metrics(own)
         L["packs"][pk] = m
     for pk in L["packs"]:
         if pk in ANTI and boots.get(pk) is not None and boots.get(STOCK[lg]) is not None:

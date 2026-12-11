@@ -1,24 +1,27 @@
-% Replaced by ../bench/main.tex (FSE 2027 Tool Demos: Trellis Bench with this study as its demonstration). Kept for reference.
-% ICSME 2027 NIER submission draft (emerging results). Numbers come from generated/*.tex (make_numbers.py).
-\documentclass[conference]{IEEEtran}
-\usepackage{graphicx,booktabs,url,cite}
+% ICPC 2027 RENE (Replications and Negative Results) submission draft. Numbers come from generated/*.tex (make_numbers.py).
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage{graphicx,booktabs,url,cite,amsmath}
 \input{generated/numbers.tex}
 \makeatletter\newcommand{\inputtab}[1]{\@@input #1 }\makeatother % \input is not expandable at the start of a tabular cell
 
 \begin{document}
 \title{Does Lint Catch Slop? A Pre-Registered Test of Anti-Slop Rule Packs on 12,000 Agent Pull Requests}
-\author{\IEEEauthorblockN{Anonymous}}
+\author{\IEEEauthorblockN{Harshul Jain, Saurabh Yergattikar, Tanya Sah, Parv Khatri}\IEEEauthorblockA{Independent Researchers}}
 \maketitle
 
 \begin{abstract}
 Practitioners now advise fighting AI ``slop'' with lint rules, and several anti-slop rule packs for coding agents
-have appeared. Each reports its own precision on its own small sample. We ran seven such packs, stock ESLint
-recommended, Ruff defaults and a deterministic baseline on the same \nPRs{} real agent pull requests from AIDev,
-and asked a pre-registered question: are the lines a pack flags undone later in the same pull request more often
-than pull-request size alone predicts? They are not, by any useful margin. Flagged lines are undone
-\oeAntiMin{} to \oeAntiMax{} times as often as expected. No anti-slop pack beats stock ESLint recommended
-(\oeBone{}), two score clearly below it, and every pack flags merged pull requests where nothing it flagged was
-touched again \faMin{} to \faMax{} times per 100 pull requests. We release the pre-registration, scripts and
+have appeared. The packs that publish numbers report precision on their own small samples. We ran six such packs,
+stock ESLint recommended, Ruff defaults and a deterministic baseline on the same \nPRs{} real agent pull requests
+from AIDev, and asked a pre-registered question: are the lines a pack flags undone later in the same pull request
+more often than pull-request size alone predicts? They are not, by any useful margin. Lines flagged by the
+anti-slop packs run on all pull requests are undone \oeAntiMin{} to \oeAntiMax{} times as often as expected, and
+no pack meets the pre-registered bar. No anti-slop pack clearly beats stock ESLint recommended (\oeBone{}): three
+score clearly below it, and where an anti-slop pack has a higher point estimate on a sensitivity outcome, its
+interval overlaps stock's. Every method we ran flags merged pull requests where nothing it flagged was touched again
+\faMin{} to \faMax{} times per 100 pull requests, against a limit of 3. A rule-level breakdown shows why: each
+pack's result is driven by one or two high-volume rules, and \nRulePassDistinct{} rules pass on their own, of
+which \nRulePassAuthored{} was written by an anti-slop pack. We release the pre-registration, harness, data and
 results.
 \end{abstract}
 
@@ -31,39 +34,133 @@ slopgate~\cite{slopgate}, and the Ruff selection SlopCodeBench uses to score age
 The packs that publish numbers measure precision on their own samples. None compares itself with the others, or
 with a stock linter, on the same real agent pull requests (PRs) against what people actually changed.
 
-We ask one question, fixed in a pre-registration committed before any pack ran: \emph{when a pack flags a line an
-agent added, is that line more likely to be undone later in the same PR than other lines in PRs of the same
-size?} Our contributions: (1)~a pre-registered comparison of seven anti-slop packs and three baselines on
-\nVersions{} file versions from \nPRs{} AIDev PRs; (2)~a negative result: no pack passes the bar, none beats stock
-ESLint recommended, and all of them flag most PRs; (3)~two sensitivity checks; (4)~a CPU-only, reproducible
-package.
+The claim these packs make is testable on public data. If a rule catches slop, then the lines it flags should be
+the ones that a reviewer, CI or the agent itself later removes, more often than other lines. We test exactly
+that, with the question, outcome, metrics, pass bar and stop rules fixed in a pre-registration committed before
+any pack ran (commit \texttt{5a3e7a1}):
+\begin{itemize}
+\item \textbf{RQ1.} Does any anti-slop pack flag lines that are undone later in the same PR clearly more often
+than PR size predicts, with few false alarms?
+\item \textbf{RQ2.} Does any anti-slop pack do better than the stock linter for its language?
+\item \textbf{RQ3.} Do the answers change under two other outcomes: removal after merge and review comments?
+\item \textbf{RQ4} (exploratory). Which rules drive each pack's result?
+\end{itemize}
+
+The answer to RQ1 and RQ2 is no. No pack passes, no anti-slop pack's interval lies above stock ESLint's on any
+outcome, and every method flags far too many PRs to gate on. The negative result is useful in three ways. It
+tells teams that a stock linter already carries what signal these packs offer. It tells pack authors which of
+their rules point the wrong way. And it gives anyone a CPU-only harness for testing the next pack against the same
+PRs.
+
+\textbf{Contributions.} (1)~A pre-registered comparison of six anti-slop packs and three baselines on
+\nVersions{} file versions from \nPRs{} AIDev PRs, with size-matched expectations. (2)~A negative result on the
+primary outcome, robust to two sensitivity outcomes and a resampled half. (3)~A per-pack and per-rule breakdown
+that shows where the packs' flags come from and which rules carry signal. (4)~A replication package with every
+script, pinned pack versions, and the deviation log, including one harness error we found after seeing the
+results (Section~\ref{sec:dev}).
+
+\section{The Packs}
+\begin{table}[t]
+\caption{Packs and baselines, as pinned in the pre-registration.}
+\label{tab:packs}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{3.5cm}p{3.0cm}@{}}
+\toprule
+Id & Pack & Version, runner\\
+\midrule
+A1 & dmmulroy/anti-slop, 18 generic rules + one Oxlint rule~\cite{antislop} & git \texttt{63dbb09}, Oxlint 1.78\\
+A2 & Cloudflare oxlint-config~\cite{cfoxlint} & 0.2.0, Oxlint 1.96, type-aware off\\
+A3 & Factory's 12 \texttt{@factory/*} rules~\cite{factoryplugin} & 0.1.0, ESLint 9.39.5\\
+A4 & eslint-plugin-ai-guard, recommended~\cite{aiguard} & 1.4.10, ESLint 10.16\\
+A5/P2 & slopgate, JS/TS and Python rules~\cite{slopgate} & 1.0.4, its CLI\\
+P1 & SlopCodeBench's 76 Ruff codes~\cite{orlanski2026slopcodebench} & git \texttt{de70a47}, Ruff 0.17.6\\
+\midrule
+B0 & PR size (the expectation in O/E) & --\\
+B1 & ESLint recommended + typescript-eslint recommended & 10.0.1 / 8.74.0, ESLint 10.16\\
+B2 & Ruff defaults (\texttt{--isolated}) & Ruff 0.17.6\\
+B3 & Trellis line checks (workaround comments, bare suppressions, commented-out code) & 0.1.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:packs} lists what we ran: the packs practitioners cite for fighting slop with lint, plus the
+anti-slop linters we found that run offline, flag individual lines and are licensed for reuse (MIT or
+Apache-2.0). FixMySlop (a scanner with an LLM mode) and agent-roast (which judges whole commits) did not fit and
+are not included. A1's rules target patterns its author associates with agent code, such as module mocking in tests,
+chained type assertions and dense code without blank lines. Cloudflare's config (A2) folds a subset of those rules
+(its \texttt{quality} plugin) into a much larger set of stock Oxlint, typescript-eslint, unicorn and jsx-a11y rules.
+Factory's plugin (A3) checks file organisation, such as where types and tests live. ai-guard (A4) targets
+async misuse, unsafe HTML and similar mistakes. slopgate (A5, P2) is a standalone scanner with its own rules,
+such as imports that resolve to nothing and tests that do nothing. P1 is not a plugin but a selection of 76 stock
+Ruff codes that SlopCodeBench uses to score agent code. For A3 we ran only Factory's own rules, without the
+airbnb, jest and prettier presets its \texttt{recommended} config extends. The baselines are what a team gets with
+no anti-slop effort: the stock recommended sets (B1, B2), and Trellis, a small deterministic checker written by
+the authors (B3).
 
 \section{Study Design}
-\textbf{Data.} AIDev~\cite{li2026aidev} (Hugging Face revision \texttt{b8dc67d}). We use the PRs with two or more
-commits, shuffled with seed 0, first 12,000 (\nMerged{} merged), because only multi-commit PRs can undo their own
-lines. Every JS/TS and Python file was fetched at every commit that changed it (\nVersions{} versions,
-\fetchedShare{} fetched) and linted alone, without dependencies or project config.
+\textbf{Data.} AIDev~\cite{li2026aidev} (Hugging Face revision \texttt{b8dc67d}) holds agent-authored PRs from
+GitHub with their commits and patches. We keep PRs with two or more commits, because a single-commit PR cannot
+undo its own lines. We shuffle them with seed 0 and take the first 12,000 (\nMerged{} merged). AIDev stores
+patches, but linters need whole files, so we fetched every JS/TS and Python file at every commit that changed it
+from GitHub's public raw URLs: \nVersions{} versions, of which \fetchedShare{} were still available
+(stop rule K1 required 60\%). This leaves \nPRsjs{} PRs with JS/TS changes and \nPRspy{} with Python changes.
+Each file is linted alone, without its dependencies or the project's config, so every pack sees the same input.
 
-\textbf{Unit and outcome.} A unit is a distinct non-blank added line per file per PR. A pack flags it when it
-reports a finding on a line that commit added. The unit is \emph{undone} when the PR later removes that text at
-least as often as it added it. O/E is the number of undone flagged units divided by the number expected from the
-undone rate of all units in the same PR-size bin (1--50, 51--200, 201--1,000, over 1,000 added lines); 1.0 means
-the flag carries no information. Intervals come from 1,000 bootstrap resamples of PRs. A \emph{false alarm} is a
-merged PR with at least one flag and none undone.
+\textbf{Unit and outcome.} A unit is a distinct non-blank added line per file per PR, keyed by its text
+(\nUnitsjs{} JS/TS and \nUnitspy{} Python units). A pack flags a unit when it reports a finding whose start line
+is a line that commit added. The unit is \emph{undone} when the PR's later commits remove that text at least as
+many times as the PR added it. For example, if commit~1 adds \texttt{// @ts-ignore} above a call and commit~3
+deletes it, the line is undone whether the agent, a reviewer's request or a CI failure prompted the change. In
+JS/TS, \baseUndonejs{} of all units are undone; in Python, \baseUndonepy{}.
 
-\textbf{Packs.} Anti-slop: anti-slop (A1, git \texttt{63dbb09}, Oxlint 1.78), Cloudflare oxlint-config (A2, 0.2.0,
-type-aware rules off), Factory's 12 \texttt{@factory/*} rules (A3, 0.1.0), ai-guard recommended (A4, 1.4.10),
-slopgate (A5/P2, 1.0.4), SlopCodeBench's Ruff codes (P1). Baselines: PR size (B0), ESLint 10 recommended plus
-typescript-eslint recommended (B1), Ruff 0.17.6 defaults (B2), Trellis line checks (B3).
+\textbf{Metric.} Small PRs undo a larger share of their lines than large ones (in JS/TS, 17.5\% in PRs of 1--50
+added lines against 11.4\% above 1,000), so raw undone rates would reward packs that fire in small PRs. We
+therefore compare each pack with the undone rate of \emph{all} units in PRs of the same size. With $F$ the set of
+flagged units, $u(x)\in\{0,1\}$ the outcome, $b(x)$ the size bin of $x$'s PR (1--50, 51--200, 201--1,000, over
+1,000 added lines) and $r_b$ the undone rate of all units in bin $b$ for that language,
+\[
+\mathrm{O/E} = \frac{\sum_{x\in F} u(x)}{\sum_{x\in F} r_{b(x)}}.
+\]
+O/E of 1.0 means a flag carries no information about the outcome. Intervals are percentile intervals from 1,000
+bootstrap resamples of PRs, so lines from the same PR are resampled together. A \emph{false alarm} is a merged
+PR with at least one flag and no flagged unit undone; we report false alarms per 100 PRs.
 
-\textbf{Pass bar.} O/E at least 1.5 with the interval's lower end above 1.0, and at most 3 false alarms per 100
-PRs. We also test whether each anti-slop pack's O/E exceeds the stock linter's for its language. Four deviations
-were logged before scoring; slopgate ran on a seeded half of the PRs because of its runtime.
+\textbf{Pass bar.} A pack passes if O/E is at least 1.5, the interval's lower end is above 1.0, and it raises at
+most 3 false alarms per 100 PRs. The bar asks for a flag that shifts the odds noticeably and that a team could gate
+on. For RQ2, a pack beats stock when the bootstrap interval of its O/E minus the stock linter's (B1 for JS/TS, B2
+for Python) lies above 0. RQ4's per-rule tests use the same bar on every pack--rule pair with at least 30 flagged
+units; they are exploratory and not corrected for multiple testing.
+
+\textbf{Sensitivity outcomes.} Fixed before their data were fetched. \emph{S1, removed after merge:} for lines
+that survived a merged PR, is the text gone from the file on the default branch today? \emph{Review:} did the
+line get an inline review comment, joined strictly by file, commit and line; \emph{S2} is a looser join by file
+and line text. The expectation for each uses the same size bins.
+
+\textbf{Execution.} Everything ran on one 8-core CPU machine, with no GPU and no paid API. All packs except
+slopgate linted the 170,826 fetched files in about 25 minutes.
+
+\subsection{Deviations}\label{sec:dev}
+Four deviations were logged in the pre-registration before any outcome was computed: (1)~ESLint and Oxlint
+report unused-directive messages without a rule id, which the harness first counted as parse errors and now
+ignores; (2)~a planned LLM baseline was dropped from the comparison because its earlier run kept only aggregate
+numbers; (3)~Ruff 0.17.6 ignores the \texttt{DOC} selector without \texttt{--preview}, so P1 ran 75 of its 76
+codes; (4)~slopgate needed about 60 CPU hours, over the 24-hour limit of stop rule K4, so as K4 prescribes it ran
+on a seeded half of the PRs, and its numbers are compared with stock linters on that same half.
+
+A fifth deviation was found \emph{after} the results were seen, while auditing this paper's claims. When agent
+code contains a disable comment naming a plugin that a pack does not load (for example
+\texttt{eslint-disable react-hooks/exhaustive-deps}), ESLint reports ``Definition for rule \ldots{} was not
+found'' with that rule id. The harness counted these as findings of A3, A4 and B1. They are not findings of any
+rule the pack runs, so we now drop them, re-linted those three packs and re-scored everything. Every number in this
+paper is from the corrected run. The fix changed ai-guard's O/E from 0.82 to \oeAfour{} and stock ESLint's false
+alarms from 20.1 to \faBone{} per 100 PRs, and left stock ESLint's O/E at \oeBone{}. No pass or fail verdict,
+and no RQ2 verdict, changed. The Oxlint and Ruff packs were not affected.
 
 \section{Results}
 \begin{table}[t]
-\caption{Flagged lines undone vs.\ size-matched expectation (O/E, 95\% CI) and false alarms per 100 PRs.
-$^\dagger$slopgate: seeded half of the PRs.}
+\caption{RQ1: flagged lines undone vs.\ size-matched expectation (O/E, 95\% CI) and false alarms per 100 PRs.
+Pass: O/E $\ge 1.5$, CI above 1, FA $\le 3$. $^\dagger$slopgate: seeded half of the PRs.}
 \label{tab:main}
 \centering\footnotesize
 \begin{tabular}{@{}llrr@{}}
@@ -83,39 +180,47 @@ limit 3). Green: anti-slop packs; grey: baselines.}
 \label{fig:oe}
 \end{figure*}
 
-Table~\ref{tab:main} and Fig.~\ref{fig:oe} give the answer: \textbf{no pack passes}. In JS/TS (\nPRsjs{} PRs,
-\baseUndonejs{} of added lines undone), stock ESLint recommended has the highest O/E (\oeBone{} \oeciBone{}).
-anti-slop (\oeAone{}) and Cloudflare's config (\oeAtwo{}) score below it; the interval of the difference is
-\dstockAone{} and \dstockAtwo{}. Factory's rules (\oeAthree{} \oeciAthree{}) cannot be told apart from stock.
-Lines flagged by ai-guard are undone \emph{less} often than an average added line (\oeAfour{} \oeciAfour{}). In
-Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff defaults (\oeBtwo{}). Every pack flags most PRs (anti-slop:
-\flagprsAone{} of JS/TS PRs), so false alarms run at \faMin{} to \faMax{} per 100 PRs, far above the limit of 3. slopgate, run on half the PRs, behaves differently in each language. Its JS/TS rules flag only \flagunitsAfive{}
-added lines in \flagprsnAfive{} PRs, none of them undone, too few to judge. In Python it scores \oePtwo{}
-\oeciPtwo{}, but \phantomUnitsPtwo{} of its \flagunitsPtwo{} flagged lines come from \texttt{py/phantom-import},
-which needs the repository's manifests and local modules that our single-file setup does not have. The half also
-shows how much the pooled O/E moves between samples: on it, stock ESLint scores \oeBonehalf{} \oeciBonehalf{} and
-Factory \oeAthreehalf{} \oeciAthreehalf{}.
+\subsection{RQ1: No pack passes}
+Table~\ref{tab:main} and Fig.~\ref{fig:oe} give the answer. In JS/TS, Factory's rules have the highest anti-slop
+O/E (\oeAthree{}), but its interval \oeciAthree{} includes 1. anti-slop (\oeAone{} \oeciAone{}) and Cloudflare's
+config (\oeAtwo{} \oeciAtwo{}) are above 1 but far from 1.5. Lines flagged by ai-guard are undone \emph{less}
+often than an average added line in a PR of the same size (\oeAfour{} \oeciAfour{}). In Python, SlopCodeBench's
+Ruff codes score \oePone{} \oeciPone{}. No pack reaches O/E 1.5, and none comes near the false-alarm limit:
+anti-slop flags \flagprsAone{} of JS/TS PRs and SlopCodeBench's codes \flagprsPone{} of Python PRs, so most
+merged PRs contain a flag that nobody touched again. Across every method we ran on all PRs, anti-slop or
+baseline, false alarms run at \faMin{} to \faMax{} per 100 PRs. The Trellis baseline has the fewest
+(\faBthreejs{} in JS/TS) only because it flags few PRs; its O/E (\oeBthreejs{}) is at chance.
+
+\subsection{RQ2: No anti-slop pack beats the stock linter}
+Stock ESLint recommended has the highest JS/TS O/E (\oeBone{} \oeciBone{}). The interval of each anti-slop pack's
+O/E minus stock's is \dstockAone{} for anti-slop, \dstockAtwo{} for Cloudflare and \dstockAfour{} for ai-guard,
+all below 0: these three packs are \emph{worse} than stock. Factory's difference \dstockAthree{} includes 0. In
+Python, SlopCodeBench's codes and Ruff defaults are level (difference \dstockPone{}). Stock ESLint does not pass
+either: its false alarms are \faBone{} per 100 PRs.
+
+The seeded half, on which slopgate ran, shows how far a pooled O/E moves between halves of the sample. On it,
+stock ESLint scores \oeBonehalf{} \oeciBonehalf{} and Factory \oeAthreehalf{} \oeciAthreehalf{}, so there Factory
+is also clearly below stock (difference \dstockAthreehalf{}). Single-sample precision figures of the kind the packs
+publish should be read with this spread in mind.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_bins_js.png}
-\caption{JS/TS: share of lines later undone, by PR size (Python in the artifact). Black: all added lines. Solid: anti-slop packs; dotted:
-baselines.}
+\caption{JS/TS: share of flagged lines later undone, by PR size (Python in the artifact). Black: all added lines,
+the size baseline. Solid: anti-slop packs; dotted: baselines.}
 \label{fig:bins}
 \end{figure}
 
-\textbf{PR size.} PRs over 1,000 added lines hold \bigShareUnitsjs{} of all added JS/TS lines and
+\textbf{By PR size.} PRs over 1,000 added lines hold \bigShareUnitsjs{} of all added JS/TS lines and
 \bigShareFlagMin{}--\bigShareFlagMax{} of every pack's flags, so the pooled O/E mostly describes large PRs.
-Fig.~\ref{fig:bins} splits it by size. Stock ESLint's ratio to the size baseline is above anti-slop's in
-\binsBelowStockAone{} of 4 size bins and above Cloudflare's in \binsBelowStockAtwo{} of 4 (point estimates). PR size matters more than any rule: small PRs undo a larger share of their lines than large ones, so raw undone
-rates without size bins would flatter every pack. Of \nRulePairs{} pack--rule pairs with at least 30 flagged lines,
-\nRulePass{} pass on their own (for example ESLint's \texttt{no-useless-escape}); with that many tests some pass by
-chance, so we treat them only as leads.
+Fig.~\ref{fig:bins} splits it by size. Stock ESLint's undone rate is above anti-slop's in \binsBelowStockAone{} of
+4 bins, above Cloudflare's in \binsBelowStockAtwo{} of 4, and above Factory's and ai-guard's in all 4 (point
+estimates). The ordering is not an artefact of pooling.
 
 \begin{table}[t]
-\caption{Sensitivity: other outcomes, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default
-branch today. Review: line got an inline review comment (strict join; flagged lines with a comment in brackets).
-S2: looser review join.}
+\caption{RQ3: other outcomes, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default branch
+today. Review: line got an inline review comment (strict join; flagged lines with a comment in brackets). S2:
+looser review join.}
 \label{tab:sens}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -128,51 +233,183 @@ Pack & S1 after merge & Review (n) & S2 loose\\
 \end{tabular}
 \end{table}
 
-\textbf{Sensitivity.} We committed two other outcomes before fetching their data (Table~\ref{tab:sens}).
-\emph{S1, removed after merge:} on \headDate{} we fetched every merged file from its repository's default branch;
+\subsection{RQ3: Other outcomes do not change the verdict}
+\emph{S1, removed after merge.} On \headDate{} we fetched every merged file from its repository's default branch.
 \headGone{} of the \headPairs{} files were gone or renamed and are left out. Of JS/TS lines that survived their PR,
-\sOneBasejs{} are gone today. On this outcome stock ESLint (\soneBone{} \soneciBone{}), anti-slop (\soneAone{}) and
-Cloudflare (\soneAtwo{}) are level, Factory falls to \soneAthree{}, and ai-guard rises to \soneAfour{}: the packs
-swap places, but every JS/TS interval overlaps stock's. In Python, Ruff defaults reach \soneBtwo{} \soneciBtwo{} against
-\sonePone{} for SlopCodeBench's codes. \emph{Review comments} are rare (\baseCommentedjs{} per 10,000 added JS/TS
-lines), so intervals are wide; stock ESLint (\revBone{} \revciBone{}, \revnBone{} lines) again scores at or above
-anti-slop (\revAone{}) and Cloudflare (\revAtwo{}). False alarms do not change with the outcome, so no pack passes
-under any of the three.
+\sOneBasejs{} are gone today. On this outcome the packs swap places (Table~\ref{tab:sens}): stock ESLint
+(\soneBone{} \soneciBone{}), anti-slop (\soneAone{}) and Cloudflare (\soneAtwo{}) are level, ai-guard is at
+\soneAfour{} \soneciAfour{}, and Factory falls to \soneAthree{} \soneciAthree{}. Cloudflare's point estimate is
+the highest, but its interval \soneciAtwo{} overlaps stock's. In Python, Ruff defaults reach \soneBtwo{}
+\soneciBtwo{} against \sonePone{} \soneciPone{} for SlopCodeBench's codes.
 
-\section{Discussion and Threats}
-``Undone'' is a proxy: it records what the agent, a reviewer or CI changed before merge, not whether the code was
-bad. Linting single files disables type-aware and import rules. The packs were built for agents that see lint
-output while they work; we apply them after the fact, so we test whether the rules point at code that later got
-changed, not whether running them in the loop prevents slop. Within those limits the result is clear: on real
-agent PRs, current anti-slop packs add no signal over a stock linter, and their flags are too dense to gate on.
-Pack authors should report O/E against a size-matched baseline and stock ESLint on public PR data, as we do here.
+\emph{Review comments} are rare: \baseCommentedjs{} per 10,000 added JS/TS lines get one, so intervals are wide and
+the counts behind them small. On the strict join, stock ESLint (\revBone{} \revciBone{}, \revnBone{} lines) and
+Factory (\revAthree{} \revciAthree{}, \revnAthree{} lines) are highest apart from Trellis, whose estimate rests
+on \revnBthreejs{} lines; anti-slop (\revAone{}) and Cloudflare
+(\revAtwo{}) are lower. On the looser S2 join, Factory's point estimate is above stock's, with overlapping
+intervals. So no anti-slop pack's interval lies above stock ESLint's on any of the three outcomes. False alarms are defined
+on the primary outcome, and they alone keep every pack from passing.
 
-\textbf{Threats.} \emph{Sample:} we keep only PRs with at least two commits, since a single-commit PR cannot undo
-its own lines; results may not hold for one-shot PRs. \emph{Outcome:} lines that a later commit reformats count
-as undone, which favours packs that flag style. S1 drops the \headGone{} of files that were deleted or renamed
-after merge, and inline review comments are too rare (about 2 per 10,000 lines) for tight intervals.
-\emph{Setup:} we lint each file alone, so type-aware and cross-file rules are off for every pack, stock or not;
-Cloudflare's type-aware rules were off and slopgate ran on half the PRs, as logged in the pre-registration;
-slopgate's import rule needs files we did not fetch.
-\emph{Many tests:} we report one pre-registered verdict per pack; the per-rule results are exploratory.
+\begin{table*}[t]
+\caption{RQ4: anatomy of each pack on the full sample. Lines: flagged units. PRs: share of the language's PRs with
+a flag. Top rule: the rule with most flagged units and its share of the pack's flags.
+Rules: rules with at least 30 flagged lines (Oxlint packs also run Oxlint's default rules). Own rules: O/E of the rules the pack's authors wrote, without the stock rules the pack also enables (exploratory;
+for A3 and A4 this is the whole pack).}
+\label{tab:pack}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrlc@{}}
+\toprule
+Id & Lines & PRs & Rules & Top rule (share of flags) & Own rules O/E [95\% CI]\\
+\midrule
+\inputtab{generated/tab_pack.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\textbf{Implications.} For pack authors: compare against stock ESLint or Ruff on the same PRs, not against no
-linter. For teams: a stock linter already carries most of the signal these packs offer, and every pack, stock
-included, is too noisy to block merges on as is; a ratchet that fails only on new findings is the safer use.
+\subsection{RQ4: One or two rules drive each pack}
+A pack's O/E is a flag-weighted mix of its rules' O/Es, so high-volume rules dominate it. Table~\ref{tab:pack}
+shows how concentrated that is.
+\begin{itemize}
+\item \textbf{anti-slop (A1):} \texttt{require-readable-spacing}, a layout rule that asks for blank lines between
+statements, produces \topshareAone{} of the flags (\rulenSpacing{} lines, O/E \ruleSpacing{} \ruleciSpacing{}).
+The pack's result is mostly that one rule. Its test rule \texttt{no-module-mocking} points the wrong way
+(\ruleMocking{} \ruleciMocking{}, \rulenMocking{} lines).
+\item \textbf{Cloudflare (A2):} the anti-slop rules it adopts make up only \ownshareAtwo{} of its flags and score
+\ownoeAtwo{} \ownoeciAtwo{}. Its result is carried by stock rules, led by typescript-eslint's
+\texttt{array-type} (\topshareAtwo{} of flags, \ruleArrayType{} \ruleciArrayType{}).
+\item \textbf{Factory (A3):} \texttt{types-file-organization} produces \topshareAthree{} of flags with a high
+point estimate but an interval that includes 1 (\ruleTypesOrg{} \ruleciTypesOrg{}); \texttt{test-file-location}
+points the wrong way (\ruleTestLoc{} \ruleciTestLoc{}).
+\item \textbf{ai-guard (A4):} \texttt{no-async-without-await} produces \topshareAfour{} of flags and scores
+\ruleAsyncAwait{} \ruleciAsyncAwait{}. This one rule explains why the pack scores below chance.
+\item \textbf{Stock ESLint (B1):} \texttt{no-undef} produces \topshareBone{} of flags (\ruleNoUndef{}
+\ruleciNoUndef{}). Our stock config declares no globals, so it flags every use of browser or Node globals such as
+\texttt{window} or \texttt{process} in JavaScript files; many of its flags are setup noise. \texttt{@typescript-eslint/no-unused-vars} scores \ruleUnusedTs{}
+\ruleciUnusedTs{} on \rulenUnusedTs{} lines.
+\item \textbf{SlopCodeBench (P1):} \texttt{S101} (use of \texttt{assert}) produces \topsharePone{} of flags
+(\ruleSOneZeroOne{} \ruleciSOneZeroOne{}). \texttt{INP001} (\ruleINPZeroOne{} \ruleciINPZeroOne{}) reports a
+missing \texttt{\_\_init\_\_.py}, which our fetch of changed files alone often omits.
+\end{itemize}
+
+\begin{table}[t]
+\caption{RQ4 (exploratory): the \nRulePassDistinct{} distinct rules that pass the bar on their own, from
+\nRulePass{} of \nRulePairs{} pack--rule pairs with at least 30 flagged lines. Ids: packs in which the rule
+passes; values from the pair with most flagged lines. $^\ast$Written by an anti-slop pack's authors.}
+\label{tab:rules}
+\centering\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Rule & Ids & Lines & O/E [95\% CI] & FA\\
+\midrule
+\inputtab{generated/tab_rules.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Rules that pass.} Of \nRulePairs{} pack--rule pairs with at least 30 flagged lines, \nRuleAbove{} have an
+interval entirely above 1, \nRuleBelow{} entirely below 1, and \nRulePass{} pass the full bar. Merging the same
+rule across packs leaves \nRulePassDistinct{} rules (Table~\ref{tab:rules}). Only \nRulePassAuthored{} of them,
+ai-guard's \texttt{no-unsanitized-html} (\rulenUnsanitized{} lines, \ruleUnsanitized{} \ruleciUnsanitized{}), was
+written by an anti-slop pack's authors. The others ship with ESLint, its common plugins, or Ruff: regex escapes,
+\texttt{no-var}, redeclarations, missing \texttt{alt} text, bare \texttt{except}, shadowed built-ins and
+\texttt{os.path} calls. Of the \nRuleAuthored{} pairs for rules the anti-slop authors wrote, \nRuleAuthoredBelow{}
+have an interval entirely below 1. The rule with the most volume among those that pass is \texttt{no-var}
+(\rulenNoVar{} lines, \ruleNoVar{} \ruleciNoVar{}, \rulefaNoVar{} false alarms per 100 PRs), enabled by
+Cloudflare's config. If no rule carried any signal, about 12 of \nRulePairs{} pairs would have an interval entirely above 1 by
+chance; we see \nRuleAbove{}. The pairs are not independent (the same rule appears in several packs), so these
+rules are leads for a confirmatory study, not findings.
+
+\subsection{slopgate and the limits of a single-file setup}\label{sec:sg}
+slopgate ran on the seeded half and behaves differently in each language. Its JS/TS rules flag only
+\flagunitsAfive{} added lines in \flagprsnAfive{} PRs, none of them undone: too few to judge. In Python it scores
+\oePtwo{} \oeciPtwo{}, but \phantomUnitsPtwo{} of its \flagunitsPtwo{} flagged lines come from
+\texttt{py/phantom-import} (\rulePhantom{} \ruleciPhantom{}). That rule reports imports that resolve to nothing,
+and it needs the repository's manifests and local modules, which our setup does not fetch. Most of slopgate's
+Python flags therefore measure our setup, not the code, and its Python O/E should not be read as a verdict on the
+tool. Its remaining \nonPhantomPtwo{} flags are too few for a separate verdict; \texttt{py/noop-test}, for
+instance, scores \ruleNoopTest{} \rulenciNoopTest{} on \rulenNoopTest{} lines. In addition, 98 of 83,395 files
+in the half, in 54 commit folders, were not evaluated because slopgate's default include patterns matched none of
+their files. The same caveat applies more mildly to every pack: rules that need types, imports or project config
+(\texttt{no-undef}, \texttt{INP001}, Cloudflare's type-aware rules) are either off or noisier than in a real
+checkout.
+
+\section{Discussion}
+\textbf{What the negative result means.} On real agent PRs, the anti-slop packs we tested carry no more
+information than a stock linter about which lines will be undone, and their flags are too dense to gate on. It
+does not mean that lint is useless against agent mistakes: \nRuleAbove{} pack--rule pairs have intervals above 1,
+and some stock rules pass the full bar. The signal sits in a few specific rules. It is diluted by high-volume
+rules about layout and file organisation, and by rules, such as \texttt{no-async-without-await}, whose flags are
+\emph{less} likely than average to be undone.
+
+\textbf{Why the packs may fail here.} We did not test causes, so these are hypotheses. First, many rules encode a
+style preference that agents and reviewers do not share, so the flagged code stays. Second, the outcome counts
+what was changed before merge; in agent PRs much of that is driven by failing tests and feature requests, not by
+the patterns these rules target. Third, the packs were designed to run in the agent's loop, where a flag is fixed
+before a human sees it; after the fact, we can only test whether the rules point at code that later changed.
+
+\textbf{Actionable insights.}
+\emph{For teams:} keep the stock recommended set, which already carries the signal these packs offer, and choose
+individual rules rather than whole packs. Every method we ran, stock included, raises 8 or more false alarms per
+100 PRs, so do not block merges on any of them as is; a ratchet that fails only when a PR adds new findings is the
+safer use.
+\emph{For pack authors:} report per-rule results against a size-matched baseline and against the stock linter, on
+public agent PRs, not precision on a hand-picked sample, and drop rules whose interval is below 1.
+\emph{For researchers:} control for PR size. Without it, ai-guard's raw undone rate of 8.9\% and stock ESLint's
+17.1\% would be compared with an overall 11.7\% that hides a 17.5\% to 11.4\% gradient across size bins. Report
+how much a result moves on a resampled half before trusting a single number.
+
+\section{Threats to Validity}
+\textbf{Construct.} ``Undone'' is a proxy. It records what the agent, a reviewer or CI changed before merge, not
+whether the code was bad, and a line that is reformatted counts as undone, which favours packs that flag layout.
+Lines the agent got wrong but nobody changed count as not undone. S1 drops the \headGone{} of files that were
+deleted or renamed after merge, and review comments are too rare for tight intervals. We addressed this with two
+outcomes fixed in advance; all three agree on the verdict.
+
+\textbf{Internal.} We lint each file alone, so type-aware and cross-file rules are off or noisy for every pack,
+stock or not (Section~\ref{sec:sg}). Cloudflare's type-aware rules were off, slopgate ran on half the PRs, and P1 ran 75
+of 76 codes. The harness had an error that we found after seeing the results (Section~\ref{sec:dev}); it changed
+several numbers but no verdict. Other errors of that kind may remain; the full package lets others check.
+
+\textbf{External.} AIDev covers PRs from a set of popular agents in public GitHub repositories, and we keep only
+PRs with two or more commits; results may differ for single-commit PRs, private code, other agents or other
+languages. Packs change quickly; our verdict is for the pinned versions in Table~\ref{tab:packs}.
+
+\textbf{Conclusion validity.} Each pack gets one pre-registered verdict, so the primary result involves no
+multiple-testing problem. The bootstrap resamples whole PRs, but lines from the same repository can still be
+correlated, so the intervals may be somewhat narrow. The per-rule results involve \nRulePairs{} tests and are
+exploratory.
 
 \section{Related Work}
 SlopCodeBench measures erosion and verbosity of agent code across iterative tasks~\cite{orlanski2026slopcodebench},
-and Gandhi et al.\ track slop metrics over long trajectories~\cite{gandhi2026slop}. Static analysers have been run
-on AIDev PRs to count issues~\cite{cynthia2026beyond,almukhtar2026quality}; reverted agent changes~\cite{oukhay2026stick},
-failed agent PRs~\cite{ehsani2026fail} and review themes~\cite{haider2026themes} have been studied; agent rule files
-were tested on SWE-bench~\cite{zhang2026guardrails}. Discipline measures the precision of its own gates on agent
-PRs~\cite{discipline}. None compares anti-slop packs with each other and with a stock linter on the same PRs.
+and Gandhi et al.\ track slop metrics over long trajectories~\cite{gandhi2026slop}; both use benchmark tasks, not
+real PRs. Static analysers have been run on AIDev PRs to count quality issues after merge~\cite{cynthia2026beyond}
+and in refactoring PRs~\cite{almukhtar2026quality}, without anti-slop rules and without checking whether flagged
+lines were later changed. Reverted agent changes~\cite{oukhay2026stick}, failed agent PRs~\cite{ehsani2026fail}
+and review themes~\cite{haider2026themes} have been studied without linters. Agent rule files were tested on
+SWE-bench tasks~\cite{zhang2026guardrails}. Discipline measures the precision of its own gates on agent
+PRs~\cite{discipline}. None compares anti-slop packs with each other and with a stock linter on the same real PRs
+against what people later changed.
+
+\section{Data Availability}
+The pre-registration, harness, pinned pack configs, sample ids, per-pack results, figures and the script that
+generates every number and table in this paper are at
+\url{https://github.com/ReviewDebtZero/rd0-trellis} under \path{research/experiments/lint_slop/},
+\path{research/results/} and \path{research/paper/negative/}. The pre-registration commit and the deviation log
+are in the repository history. Re-running needs only public data, Node and Python, and no GPU.
 
 \section{Conclusion}
-Lint does not catch slop any better than lint already did. We invite pack authors to rerun our harness.
+On \nPRs{} real agent PRs, anti-slop lint packs do not flag lines that get undone noticeably more often than PR
+size predicts, none clearly beats stock ESLint recommended, and all of them flag too many PRs to gate on. A few
+specific rules, mostly stock ones, carry signal. We invite pack authors to rerun the harness on their next
+release.
 
-\section*{AI Use Disclosure}
-% Required by IEEE; to be completed by the authors before submission.
+\section*{Acknowledgements}
+\textbf{AI use disclosure.} Devin, an AI software engineering agent by Cognition AI, was used under the authors'
+direction to write the analysis scripts, run the experiments, draft the text, check citations, and run simulated
+peer reviews of the draft. No AI model labelled data or produced any reported result; every number comes from
+the deterministic scripts in the replication package. The authors reviewed all content and take full
+responsibility for it.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
