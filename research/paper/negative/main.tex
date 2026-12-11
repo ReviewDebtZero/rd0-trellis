@@ -19,7 +19,7 @@ and asked a pre-registered question: are the lines a pack flags undone later in 
 than pull-request size alone predicts? They are not, by any useful margin. Lines flagged by the anti-slop packs run
 on all pull requests are undone \oeAntiMin{} to \oeAntiMax{} times as often as expected, and no pack meets the
 pre-registered bar. No anti-slop pack clearly beats the stock linter for its language. Two JavaScript packs score
-below stock ESLint recommended (\oeBone{}) in every analysis we ran, SlopCodeBench's Ruff codes are level with Ruff
+below stock ESLint recommended (\oeBone{}) on the primary outcome, in the main analysis and in all four robustness checks, SlopCodeBench's Ruff codes are level with Ruff
 defaults, and on three sensitivity outcomes no anti-slop pack's paired difference from the stock linter is above
 zero. Every method we ran on all pull requests, stock linters included, flags merged pull requests where nothing it
 flagged was touched again \faMin{} to \faMax{} times per 100 pull requests, against a limit of 3. A rule-level
@@ -40,12 +40,13 @@ with a stock linter, on the same real agent pull requests (PRs) against what peo
 The claim these packs make is testable on public data. If a rule catches slop, then the lines it flags should be
 the ones that a reviewer, CI or the agent itself later removes, more often than other lines. We test exactly
 that, with the question, outcome, metrics, pass bar and stop rules fixed in a pre-registration committed before
-any pack ran (commit \texttt{5a3e7a1}):
+any pack ran (commit \texttt{5a3e7a1}). RQ3's outcomes were added later by Amendment~1, after the primary
+results were seen (Section~\ref{sec:design}):
 \begin{itemize}
 \item \textbf{RQ1.} Does any anti-slop pack flag lines that are undone later in the same PR clearly more often
 than PR size predicts, with few false alarms?
 \item \textbf{RQ2.} Does any anti-slop pack do better than the stock linter for its language?
-\item \textbf{RQ3.} Do the answers change under two other outcomes: removal after merge and review comments?
+\item \textbf{RQ3} (Amendment~1). Do the answers change under two other outcomes: removal after merge and review comments?
 \item \textbf{RQ4} (exploratory). Which rules drive each pack's result?
 \end{itemize}
 
@@ -56,7 +57,7 @@ their rules point the wrong way. And it gives anyone a CPU-only harness for test
 PRs.
 
 \textbf{Contributions.} (1)~A pre-registered comparison of six anti-slop packs and three baselines on
-\nVersions{} file versions from \nPRs{} AIDev PRs, with size-matched expectations. (2)~A negative result on the
+\nVersions{} file versions from \nPRsjs{} JS/TS and \nPRspy{} Python PRs in a sample of \nPRs{} AIDev PRs, with size-matched expectations. (2)~A negative result on the
 primary outcome that holds under three sensitivity outcomes and four exploratory robustness checks, with an honest
 account of where results move (a resampled half, repository-level resampling). (3)~A per-pack and per-rule breakdown
 that shows where the packs' flags come from and which rules carry signal. (4)~A replication package with every
@@ -73,7 +74,7 @@ we found after seeing the results (Section~\ref{sec:dev}).
 \toprule
 Id & Pack & Version, runner\\
 \midrule
-A1 & dmmulroy/anti-slop, 18 generic rules + one Oxlint rule~\cite{antislop} & git \texttt{63dbb09}, Oxlint 1.78\\
+A1 & dmmulroy/anti-slop, 18 generic rules + Oxlint defaults~\cite{antislop} & git \texttt{63dbb09}, Oxlint 1.78\\
 A2 & Cloudflare oxlint-config~\cite{cfoxlint} & 0.2.0, Oxlint 1.96, type-aware off\\
 A3 & Factory's 12 \texttt{@factory/*} rules~\cite{factoryplugin} & 0.1.0, ESLint 9.39.5\\
 A4 & eslint-plugin-ai-guard, recommended~\cite{aiguard} & 1.4.10, ESLint 10.16\\
@@ -103,7 +104,7 @@ no anti-slop effort: the stock recommended sets (B1, B2), and Trellis, a small d
 the authors (B3). B1 runs as configured in the pre-registration, with no environment globals declared, which
 matters for its \texttt{no-undef} rule (Section~\ref{sec:rob}).
 
-\section{Study Design}
+\section{Study Design}\label{sec:design}
 \textbf{Data.} AIDev~\cite{li2026aidev} (Hugging Face revision \texttt{b8dc67d}) holds agent-authored PRs from
 GitHub with their commits and patches. We keep PRs with two or more commits, because a single-commit PR cannot
 undo its own lines. We shuffle them with seed 0 and take the first \nPRs{} (\nMerged{} merged). AIDev stores
@@ -166,7 +167,8 @@ report unused-directive messages without a rule id, which the harness first coun
 ignores; (2)~a planned LLM baseline was dropped from the comparison because its earlier run kept only aggregate
 numbers; (3)~Ruff 0.17.6 ignores the \texttt{DOC} selector without \texttt{--preview}, so P1 ran 75 of its 76
 codes; (4)~slopgate needed about 60 CPU hours, over the 24-hour limit of stop rule K4, so as K4 prescribes it ran
-on a seeded half of the PRs, and its numbers are compared with stock linters on that same half.
+on a seeded half of the PRs, and its numbers are compared with stock linters on that same half. The
+sensitivity outcomes of RQ3 are not a deviation but Amendment~1, which Section~\ref{sec:design} dates.
 
 A fifth deviation was found \emph{after} the results were seen, while auditing this paper's claims. When agent
 code contains a disable comment naming a plugin that a pack does not load (for example
@@ -202,7 +204,7 @@ Pack & Id & O/E [95\% CI] & FA/100\\
 \centering
 \includegraphics[width=0.82\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
 \caption{O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms per 100 PRs (bottom; dashed:
-limit 3). Green: anti-slop packs; grey: baselines.}
+limit 3). Green: anti-slop packs; grey: baselines. slopgate ran on half the PRs and is in Table~\ref{tab:main} only.}
 \label{fig:oe}
 \end{figure*}
 
@@ -211,7 +213,7 @@ Table~\ref{tab:main} and Fig.~\ref{fig:oe} give the answer. In JS/TS, Factory's 
 O/E (\oeAthree{}), but its interval \oeciAthree{} includes 1. anti-slop (\oeAone{} \oeciAone{}) and Cloudflare's
 config (\oeAtwo{} \oeciAtwo{}) are above 1 but far from 1.5. Lines flagged by ai-guard are undone \emph{less}
 often than an average added line in a PR of the same size (\oeAfour{} \oeciAfour{}). In Python, SlopCodeBench's
-Ruff codes score \oePone{} \oeciPone{}. No pack reaches O/E 1.5, and none comes near the false-alarm limit:
+Ruff codes score \oePone{} \oeciPone{}. No pack reaches O/E 1.5, and no pack run on all PRs comes near the false-alarm limit:
 anti-slop flags \flagprsAone{} of JS/TS PRs and SlopCodeBench's codes \flagprsPone{} of Python PRs, so most
 merged PRs contain a flag that nobody touched again. Across every method we ran on all PRs, anti-slop or
 baseline, false alarms run at \faMin{} to \faMax{} per 100 PRs. The Trellis baseline has the fewest
@@ -223,7 +225,7 @@ rules, run on half the PRs, raise \faAfive{} false alarms per 100 PRs because th
 Stock ESLint recommended has the highest JS/TS O/E (\oeBone{} \oeciBone{}). The interval of each anti-slop pack's
 O/E minus stock's is \dstockAone{} for anti-slop, \dstockAtwo{} for Cloudflare and \dstockAfour{} for ai-guard,
 all below 0. With the Bonferroni adjustment, Cloudflare (\dstockbAtwo{}) and ai-guard (\dstockbAfour{}) stay
-below stock, while anti-slop's interval reaches 0 (\dstockbAone{}). Factory's difference \dstockAthree{} includes
+below stock, while anti-slop's interval just includes 0 (\dstockbAone{}). Factory's difference \dstockAthree{} includes
 0. In Python, SlopCodeBench's codes and Ruff defaults are level (difference \dstockPone{}). Stock ESLint does not
 pass either: its false alarms are \faBone{} per 100 PRs.
 
@@ -249,8 +251,8 @@ more than \fineMaxDelta{} (Section~\ref{sec:rob}).
 
 \begin{table}[t]
 \caption{RQ3: other outcomes, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default branch
-today. Review: line got an inline review comment (strict join; flagged lines with a comment in brackets). S2:
-looser review join.}
+today. Review: line got an inline review comment (strict join); O/E with the number of flagged lines with a comment
+in brackets, intervals in the artifact. S2: looser review join.}
 \label{tab:sens}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -282,8 +284,9 @@ below stock in the paired comparison (\drevAone{}, \drevAtwo{}). On the looser S
 difference of \dstwoAthree{}.
 
 \emph{Passes under Amendment~1.} By the amendment's rule (O/E at least 1.5, lower end above 1), \nSensPass{}
-pack--outcome pairs pass: \sensPassList{}. Two of them are anti-slop packs on review comments, resting on
-\revnAone{} and \revnAthree{} commented lines; stock ESLint passes the same outcome. Across the three outcomes, no
+pack--outcome pairs pass: \sensPassList{}. Three are anti-slop pairs, all on review comments: anti-slop and Factory on the
+strict join (\revnAone{} and \revnAthree{} commented lines) and Factory on S2 (\stwonAthree{} lines). Stock
+ESLint passes the strict join too. Across the three outcomes, no
 anti-slop pack's paired difference from the stock linter lies above 0 (slopgate's included, on the half), and
 seven of the full-sample differences lie below it. These are sensitivity
 findings; the primary verdict, which the pre-registration ties to the primary outcome and the false-alarm limit,
@@ -326,7 +329,10 @@ points the wrong way (\ruleTestLoc{} \ruleciTestLoc{}).
 \ruleciNoUndef{}). Our stock config declares no globals, so it flags every use of browser or Node globals such as
 \texttt{window} or \texttt{process} in JavaScript files; many of its flags are setup noise, and stock ESLint
 scores higher without them (Section~\ref{sec:rob}). \texttt{@typescript-eslint/no-unused-vars} scores \ruleUnusedTs{}
-\ruleciUnusedTs{} on \rulenUnusedTs{} lines.
+\ruleciUnusedTs{} on \rulenUnusedTs{} lines. Like typescript-eslint's \texttt{no-explicit-any} in
+Cloudflare's config (\ruleAnyCf{} \ruleciAnyCf{}) and Ruff's \texttt{PLC0415} in SlopCodeBench's codes
+(\rulePLC{} \ruleciPLC{}), it meets the O/E part of the bar and fails on false alarms alone (\rulefaUnusedTs{},
+\rulefaAnyCf{} and \rulefaPLC{} per 100 PRs).
 \item \textbf{SlopCodeBench (P1):} \texttt{S101} (use of \texttt{assert}) produces \topsharePone{} of flags
 (\ruleSOneZeroOne{} \ruleciSOneZeroOne{}). \texttt{INP001} (\ruleINPZeroOne{} \ruleciINPZeroOne{}) reports a
 missing \texttt{\_\_init\_\_.py}, which our fetch of changed files alone often omits.
@@ -338,7 +344,7 @@ missing \texttt{\_\_init\_\_.py}, which our fetch of changed files alone often o
 passes; values from the pair with most flagged lines. $^\ast$Written by an anti-slop pack's authors.}
 \label{tab:rules}
 \centering\scriptsize
-\setlength{\tabcolsep}{1pt}
+\setlength{\tabcolsep}{0.5pt}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
 Rule & Ids & Lines & O/E [95\% CI] & FA\\
@@ -393,14 +399,16 @@ cannot check that a removal came in a later commit.
 lines changes no pack's O/E by more than \fineMaxDelta{}. We did not try weighting each PR equally.
 
 \emph{Repository clustering.} Resampling repositories instead of PRs widens the intervals. Cloudflare and ai-guard
-stay below stock (\cludAtwo{}, \cludAfour{}); anti-slop's difference reaches 0 (\cludAone{}).
+stay below stock (\cludAtwo{}, \cludAfour{}); anti-slop's difference just includes 0 (\cludAone{}).
 
 \emph{Stock setup noise.} Without \texttt{no-undef}, stock ESLint scores \nuBone{} \nuciBone{}. The differences
 from it become \nudAone{} for anti-slop, \nudAtwo{} for Cloudflare, \nudAthree{} for Factory and \nudAfour{} for
 ai-guard. A stock config with the right globals is therefore at least as strong as the one we pre-registered.
 
-Taken together, two conclusions survive every variant: no anti-slop pack passes, and Cloudflare's config and
-ai-guard score below stock ESLint. Whether anti-slop scores below stock depends on the variant. Factory is level with stock in every full-sample
+Taken together, two conclusions survive every primary-outcome variant: no anti-slop pack passes, and Cloudflare's
+config and ai-guard score below stock ESLint. The one exception is Cloudflare's config when repository resampling
+and the Bonferroni adjustment are combined (\cludbAtwo{}). On S1, neither pack is below stock
+(Section~\ref{sec:res}). Whether anti-slop scores below stock depends on the variant. Factory is level with stock in every full-sample
 variant and below it on the half.
 
 \section{Discussion}
@@ -416,6 +424,8 @@ style preference that agents and reviewers do not share, so the flagged code sta
 what was changed before merge; in agent PRs much of that is driven by failing tests and feature requests, not by
 the patterns these rules target. Third, the packs were designed to run in the agent's loop, where a flag is fixed
 before a human sees it; after the fact, we can only test whether the rules point at code that later changed.
+Fourth, flagged code that nobody changes is not proof the code is fine: it may merge as debt that costs later
+readers, which outcomes measured within the PR or a few months after merge cannot see.
 
 \textbf{Actionable insights.}
 \emph{For teams:} keep the stock recommended set, which already carries the signal these packs offer, configure
@@ -425,9 +435,9 @@ only lines the PR added, so a ``new findings only'' ratchet would not lower that
 advisory annotations, and block merges only on a short list of rules that pass a confirmatory test.
 \emph{For pack authors:} report per-rule results against a size-matched baseline and against the stock linter, on
 public agent PRs, not precision on a hand-picked sample, and drop rules whose interval is below 1.
-\emph{For researchers:} control for PR size. Without it, ai-guard's raw undone rate of \rawUndoneAfour{} and stock
-ESLint's \rawUndoneBone{} would be compared with an overall \baseUndonejs{} that hides a \binUndoneSmalljs{} to
-\binUndoneBigjs{} gradient across size bins. Report how much a result moves on a resampled half and under
+\emph{For researchers:} control for PR size. Here it moved no pack's ratio by more than \sizeAdjMax{}, but
+undone rates run from \binUndoneSmalljs{} to \binUndoneBigjs{} across size bins, so a sample with a different size mix,
+or a pack whose flags cluster in large PRs, would be misread without it. Report how much a result moves on a resampled half and under
 repository-level resampling before trusting a single number.
 
 \section{Threats to Validity}

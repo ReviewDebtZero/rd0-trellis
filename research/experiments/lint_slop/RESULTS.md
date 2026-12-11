@@ -48,7 +48,7 @@ full run broke the K4 runtime limit. Stock baselines were re-scored on the same 
 | Pack | O/E [95% CI] | False alarms /100 PRs | Stock on the same half |
 |---|---|---:|---|
 | slopgate JS/TS (A5) | 0.00 (36 flagged lines in 14 PRs, none undone) | 0.4 | ESLint 1.67 [1.15, 2.22], 20.5 |
-| slopgate Python (P2) | 0.90 [0.68, 1.18] | 19.8 | Ruff 0.95 [0.77, 1.21], 29.4 |
+| slopgate Python (P2) | 0.90 [0.68, 1.18] | 19.8 | Ruff 0.94 [0.77, 1.21], 29.4 |
 
 - slopgate's JS/TS rules almost never fire: 230 findings across 59,333 files, 36 of them on added lines. Too few to
   judge either way; it does not pass.

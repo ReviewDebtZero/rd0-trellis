@@ -16,6 +16,7 @@ python research/experiments/lint_slop/score.py ~/lintslop/run/prepared.pkl ~/lin
   research/results/lint_slop_v1_half.json --subset-seed 1 --head ~/lintslop/run/head
 python research/experiments/lint_slop/sample_ids.py ~/aidev ~/lintslop/run/files research/experiments/lint_slop/sample_ids.csv
 # Exploratory robustness runs (deviation 6), each with --skip SG on the full sample:
+mkdir -p ~/lintslop/robust
 python research/experiments/lint_slop/prepare_net.py ~/aidev ~/lintslop/run/net.pkl
 for x in "net --net $HOME/lintslop/run/net.pkl" "fine --fine-bins" "cluster --cluster-repo" "noundef --drop-rule B1:no-undef"; do
   set -- $x; n=$1; shift
