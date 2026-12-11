@@ -96,6 +96,17 @@ for k, (lg, m, src) in packs.items():
         macros[f"revn{r}"] = n(m.get("commented_n", 0))
     if m.get("oe_minus_stock_ci"):
         macros[f"dstock{r}"] = ci(m["oe_minus_stock_ci"])
+    if m.get("oe_minus_stock_ci_bonferroni"):
+        macros[f"dstockb{r}"] = ci(m["oe_minus_stock_ci_bonferroni"])
+    for sk, sn in (("S1", "sone"), ("review", "rev"), ("S2", "stwo")):
+        if (m.get("sensitivity_minus_stock_ci") or {}).get(sk):
+            macros[f"d{sn}{r}"] = ci(m["sensitivity_minus_stock_ci"][sk])
+    if sv.get("S2_review_loose") and sv["S2_review_loose"].get("oe_ci"):
+        macros[f"stwo{r}"] = f"{sv['S2_review_loose']['oe']:.2f}"
+        macros[f"stwoci{r}"] = ci(sv["S2_review_loose"]["oe_ci"])
+        macros[f"stwon{r}"] = n(sv["S2_review_loose"]["events"])
+    macros[f"faM{r}"] = f"{m['false_alarms_per_100_merged_prs']:.1f}"
+    macros[f"rawUndone{r}"] = f"{m['undone'] * 100:.1f}\\%"
 
 
 def nprs(lg, src):
@@ -124,6 +135,31 @@ macros["oeAntiMin"] = f"{min(m['oe'] for m in anti):.2f}"
 macros["oeAntiMax"] = f"{max(m['oe'] for m in anti):.2f}"
 macros["faMin"] = f"{min(m['false_alarms_per_100_prs'] for m in allp):.0f}"
 macros["faMax"] = f"{max(m['false_alarms_per_100_prs'] for m in allp):.0f}"
+macros["faMergedMin"] = f"{min(m['false_alarms_per_100_merged_prs'] for m in allp):.0f}"
+macros["faMergedMax"] = f"{max(m['false_alarms_per_100_merged_prs'] for m in allp):.0f}"
+if half:
+    for lg, L in half["languages"].items():
+        macros[f"nPRshalf{lg}"] = n(L["prs"])
+    cov = half["languages"]["py"]["packs"].get("P2", {}).get("slopgate_not_evaluated")
+    if cov:
+        macros["sgFiles"] = n(cov["files"])
+        macros["sgNotEval"] = n(cov["not_evaluated_files"])
+        macros["sgFolders"] = n(cov["failed_commit_folders"])
+# Sensitivity outcomes, amendment 1: "passes" is O/E >= 1.5 with the interval's lower end above 1 (no false alarms).
+spass = []
+for k, (_lg, m, src) in packs.items():
+    if src != "full":
+        continue
+    sv = m.get("sensitivity") or {}
+    for name, x in (
+        ("S1", sv.get("S1_removed_after_merge")),
+        ("Review", {"oe": m.get("review_oe"), "oe_ci": m.get("review_oe_ci")}),
+        ("S2", sv.get("S2_review_loose")),
+    ):
+        if x and x.get("oe") is not None and x.get("oe_ci") and x["oe"] >= 1.5 and x["oe_ci"][0] > 1:
+            spass.append((k, name))
+macros["nSensPass"] = n(len(spass))
+macros["sensPassList"] = ", ".join(f"{SHORT[k]} ({nm})" for k, nm in spass)
 rules = [
     (k, rk, rm) for lg, L in full["languages"].items() for k, m in L["packs"].items() for rk, rm in m["rules"].items()
 ]
@@ -131,6 +167,7 @@ macros["nRulePairs"] = n(len(rules))
 macros["nRulePass"] = n(sum(1 for _, _, rm in rules if rm.get("passes")))
 macros["nRuleBelow"] = n(sum(1 for _, _, rm in rules if rm["oe_ci"][1] < 1))
 macros["nRuleAbove"] = n(sum(1 for _, _, rm in rules if rm["oe_ci"][0] > 1))
+macros["nRuleChanceAbove"] = f"{len(rules) * 0.025:.0f}"
 AUTHORED = {"A1": ("anti-slop(",), "A2": ("quality(",), "A3": ("@factory/",), "A4": ("ai-guard/",), "P2": ("py/",)}
 
 
@@ -246,6 +283,28 @@ for k in ("A1", "A2", "A3", "A4"):
         macros[f"binsBelowStock{ROMAN[k]}"] = str(
             sum(1 for b in st["bins"] if (bin_ratio(pk, b) or 0) < (bin_ratio(st, b) or 0))
         )
+macros["binUndoneSmalljs"] = f"{Ljs['bins']['1-50']['undone'] * 100:.1f}\\%"
+macros["binUndoneBigjs"] = f"{Ljs['bins']['>1000']['undone'] * 100:.1f}\\%"
+robp = R / "lint_slop_v1_robustness.json"
+if robp.exists():
+    rob = json.loads(robp.read_text())["runs"]
+    for run, tag in (("net", "net"), ("fine", "fine"), ("cluster", "clu"), ("noundef", "nu")):
+        for lg, L in rob[run]["languages"].items():
+            macros[f"{tag}Base{lg}"] = f"{L['base_undone'] * 100:.1f}\\%"
+            for k, m in L["packs"].items():
+                r = ROMAN[k]
+                macros[f"{tag}{r}"] = f"{m['oe']:.2f}"
+                macros[f"{tag}ci{r}"] = ci(m["oe_ci"])
+                macros[f"{tag}fa{r}"] = f"{m['false_alarms_per_100_prs']:.1f}"
+                if m.get("oe_minus_stock_ci"):
+                    macros[f"{tag}d{r}"] = ci(m["oe_minus_stock_ci"])
+    fp = full["languages"]
+    macros["fineMaxDelta"] = (
+        f"{max(abs(m['oe'] - fp[lg]['packs'][k]['oe']) for lg, L in rob['fine']['languages'].items() for k, m in L['packs'].items()):.2f}"
+    )
+    nl = [m for L in rob["net"]["languages"].values() for m in L["packs"].values()]
+    macros["netfaMin"] = f"{min(m['false_alarms_per_100_prs'] for m in nl):.0f}"
+    macros["netfaMax"] = f"{max(m['false_alarms_per_100_prs'] for m in nl):.0f}"
 (GEN / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
 
 rows = []
