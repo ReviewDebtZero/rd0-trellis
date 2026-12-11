@@ -1,0 +1,5 @@
+numpy==2.2.6
+pyarrow==25.0.1
+matplotlib==3.10.9
+ruff==0.17.6
+# plus the rd0-trellis package from this repository: pip install -e packages/rd0-trellis
