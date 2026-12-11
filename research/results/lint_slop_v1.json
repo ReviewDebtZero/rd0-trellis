@@ -5537,6 +5537,74 @@
        }
       }
      },
+     "own_rules": {
+      "flagged_units": 15812,
+      "flagged_prs": 1346,
+      "flags_per_100_prs": 361.33,
+      "undone": 0.0933,
+      "undone_ci": [
+       0.0888,
+       0.0979
+      ],
+      "oe": 0.797,
+      "false_alarms_per_100_prs": 14.33,
+      "commented": 0.00019,
+      "commented_n": 3,
+      "review_oe": 1.104,
+      "bins": {
+       "1-50": {
+        "flagged": 30,
+        "undone": 0.1667,
+        "base": 0.1749
+       },
+       "51-200": {
+        "flagged": 152,
+        "undone": 0.2171,
+        "base": 0.151
+       },
+       "201-1000": {
+        "flagged": 1003,
+        "undone": 0.1376,
+        "base": 0.1497
+       },
+       ">1000": {
+        "flagged": 14627,
+        "undone": 0.0888,
+        "base": 0.1143
+       }
+      },
+      "oe_ci": [
+       0.644,
+       0.999
+      ],
+      "review_oe_ci": [
+       0.0,
+       2.319
+      ],
+      "passes": false,
+      "sensitivity": {
+       "S1_removed_after_merge": {
+        "units": 4457,
+        "events": 1294,
+        "rate": 0.2903,
+        "oe": 1.407,
+        "oe_ci": [
+         1.163,
+         1.656
+        ]
+       },
+       "S2_review_loose": {
+        "units": 15812,
+        "events": 5,
+        "rate": 0.0003,
+        "oe": 0.633,
+        "oe_ci": [
+         0.135,
+         1.228
+        ]
+       }
+      }
+     },
      "oe_minus_stock_ci": [
       -0.369,
       -0.05

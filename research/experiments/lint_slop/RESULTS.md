@@ -75,7 +75,7 @@ Both checks were written into `PREREG.md` before their data was fetched. Full ro
 - **Review comments on flagged lines.** Inline review comments are rare: 1.8 per 10,000 added JS/TS lines, 2.0 in
   Python. Strict join: stock ESLint 2.89 [1.57, 4.38] (43 commented lines), anti-slop 1.56 [1.10, 2.09] (76),
   Cloudflare 1.51 [0.99, 2.08] (62), Factory 2.86 [1.57, 4.42] (16). S2, the looser join: Factory 1.73
-  [1.10, 2.45], stock 1.53 [0.91, 2.21], anti-slop 1.31 [1.02, 1.60], Cloudflare 1.06 [0.80, 1.37].
+  [1.09, 2.45], stock 1.53 [0.91, 2.21], anti-slop 1.31 [1.02, 1.60], Cloudflare 1.06 [0.80, 1.37].
 - **No change to the verdict.** False alarms do not depend on which outcome is used, so no pack passes under any of
   the three outcomes. No anti-slop pack's interval sits above stock ESLint's on any outcome; on S1 (Cloudflare, 1.22
   against 1.20) and S2 (Factory, 1.73 against 1.53) one pack's point estimate is higher, with overlapping intervals.

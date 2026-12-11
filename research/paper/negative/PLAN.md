@@ -1,6 +1,6 @@
 # Negative-result paper plan: "Does lint catch slop?"
 
-Target: ICSME 2027 NIER (Visions and Emerging Results), "emerging results" type. Format checked on
+Target: ICPC 2027 RENE (Replications and Negative Results); see main.tex. The ICSME NIER plan below is superseded.
 conf.researchr.org on 2026-12-06: IEEE two-column `\documentclass[conference]{IEEEtran}`, at most 5 pages of text
 and figures plus 1 page of references, double-anonymous, EasyChair. NIER dates: to be announced. The research
 track's dates (abstract 19 Feb 2027, paper 26 Feb 2027) are used as the working deadline. Recheck the NIER page

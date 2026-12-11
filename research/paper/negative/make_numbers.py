@@ -129,6 +129,105 @@ rules = [
 ]
 macros["nRulePairs"] = n(len(rules))
 macros["nRulePass"] = n(sum(1 for _, _, rm in rules if rm.get("passes")))
+macros["nRuleBelow"] = n(sum(1 for _, _, rm in rules if rm["oe_ci"][1] < 1))
+macros["nRuleAbove"] = n(sum(1 for _, _, rm in rules if rm["oe_ci"][0] > 1))
+AUTHORED = {"A1": ("anti-slop(",), "A2": ("quality(",), "A3": ("@factory/",), "A4": ("ai-guard/",), "P2": ("py/",)}
+
+
+def authored(k, rk):
+    return rk.startswith(AUTHORED.get(k, ("\0",)))
+
+
+def base_name(rk):
+    """eslint(no-var), no-var and @typescript-eslint/x, typescript(x) name the same rule in ESLint and oxlint."""
+    if "(" in rk:
+        plug, name = rk[:-1].split("(", 1)
+        plug = {"eslint": "", "typescript": "@typescript-eslint/"}.get(plug, plug + "/")
+        return plug + name
+    return rk
+
+
+passing = {}
+for k, rk, rm in rules:
+    if rm.get("passes"):
+        passing.setdefault(base_name(rk), []).append((k, rk, rm))
+macros["nRulePassDistinct"] = n(len(passing))
+macros["nRulePassAuthored"] = n(sum(1 for v in passing.values() if any(authored(k, rk) for k, rk, _ in v)))
+macros["nRuleAuthored"] = n(sum(1 for k, rk, _ in rules if authored(k, rk)))
+macros["nRuleAuthoredBelow"] = n(sum(1 for k, rk, rm in rules if authored(k, rk) and rm["oe_ci"][1] < 1))
+rrows = []
+for name, v in sorted(passing.items(), key=lambda kv: -max(x[2]["oe"] for x in kv[1])):
+    k, rk, rm = max(v, key=lambda x: x[2]["flagged_units"])
+    ids = ", ".join(sorted({x[0] for x in v}))
+    mark = "$^\\ast$" if any(authored(x[0], x[1]) for x in v) else ""
+    rrows.append(
+        f"\\texttt{{{name}}}{mark} & {ids} & {n(rm['flagged_units'])} & {rm['oe']:.2f} {ci(rm['oe_ci'])}"
+        f" & {rm['false_alarms_per_100_prs']:.1f}\\\\"
+    )
+(GEN / "tab_rules.tex").write_text("\n".join(rrows) + "\n")
+
+prow = []
+for lg, title in (("js", "JavaScript / TypeScript"), ("py", "Python")):
+    prow.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{title}}}}}\\\\")
+    for k, m in full["languages"][lg]["packs"].items():
+        rs = m["rules"]
+        top_k, top_m = max(rs.items(), key=lambda x: x[1]["flagged_units"])
+        share = top_m["flagged_units"] / m["flagged_units"] * 100
+        own = m.get("own_rules")
+        own_s = f"{own['oe']:.2f} {ci(own['oe_ci'])}" if own else "--"
+        tag = k if k[0] in "AP" else k[:2]
+        prow.append(
+            f"{tag} & {n(m['flagged_units'])} & {m['flagged_prs'] / full['languages'][lg]['prs'] * 100:.0f}\\% & "
+            f"{len(rs)} & \\texttt{{{base_name(top_k)}}} ({share:.0f}\\%) & {own_s}\\\\"
+        )
+        r = ROMAN[k]
+        macros[f"topshare{r}"] = f"{share:.0f}\\%"
+        macros[f"nrules{r}"] = n(len(rs))
+        macros[f"flagunits{r}"] = n(m["flagged_units"])
+        if own:
+            macros[f"ownoe{r}"] = f"{own['oe']:.2f}"
+            macros[f"ownoeci{r}"] = ci(own["oe_ci"])
+            macros[f"ownunits{r}"] = n(own["flagged_units"])
+            macros[f"ownshare{r}"] = f"{own['flagged_units'] / m['flagged_units'] * 100:.0f}\\%"
+(GEN / "tab_pack.tex").write_text("\n".join(prow) + "\n")
+
+
+def rule_macro(name, k, lg, rk):
+    rm = full["languages"][lg]["packs"][k]["rules"][rk]
+    macros[f"rule{name}"] = f"{rm['oe']:.2f}"
+    macros[f"ruleci{name}"] = ci(rm["oe_ci"])
+    macros[f"rulen{name}"] = n(rm["flagged_units"])
+    macros[f"rulefa{name}"] = f"{rm['false_alarms_per_100_prs']:.1f}"
+
+
+for name, k, lg, rk in (
+    ("Spacing", "A1", "js", "anti-slop(require-readable-spacing)"),
+    ("Mocking", "A1", "js", "anti-slop(no-module-mocking)"),
+    ("AsyncAwait", "A4", "js", "ai-guard/no-async-without-await"),
+    ("TestLoc", "A3", "js", "@factory/test-file-location"),
+    ("TypesOrg", "A3", "js", "@factory/types-file-organization"),
+    ("NoVar", "A2", "js", "eslint(no-var)"),
+    ("ArrayType", "A2", "js", "typescript(array-type)"),
+    ("NoUndef", "B1", "js", "no-undef"),
+    ("Unsanitized", "A4", "js", "ai-guard/no-unsanitized-html"),
+    ("SOneZeroOne", "P1", "py", "S101"),
+    ("PTZeroNine", "P1", "py", "PT009"),
+    ("INPZeroOne", "P1", "py", "INP001"),
+    ("UnusedTs", "B1", "js", "@typescript-eslint/no-unused-vars"),
+):
+    rule_macro(name, k, lg, rk)
+if half and "P2" in half["languages"]["py"]["packs"]:
+    hm = half["languages"]["py"]["packs"]["P2"]
+    nt = hm["rules"].get("py/noop-test")
+    if nt:
+        macros["ruleNoopTest"] = f"{nt['oe']:.2f}"
+        macros["rulenNoopTest"] = n(nt["flagged_units"])
+        macros["rulenciNoopTest"] = ci(nt["oe_ci"])
+    ph = hm["rules"]["py/phantom-import"]
+    macros["rulePhantom"] = f"{ph['oe']:.2f}"
+    macros["ruleciPhantom"] = ci(ph["oe_ci"])
+    rest = hm["flagged_units"] - ph["flagged_units"]
+    macros["nonPhantomPtwo"] = n(rest)
 Ljs = full["languages"]["js"]
 macros["bigShareUnitsjs"] = f"{Ljs['bins']['>1000']['units'] / Ljs['units'] * 100:.0f}\\%"
 big = [m["bins"][">1000"]["flagged"] / m["flagged_units"] for m in Ljs["packs"].values() if m["flagged_units"]]

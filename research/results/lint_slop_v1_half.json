@@ -5068,6 +5068,74 @@
        }
       }
      },
+     "own_rules": {
+      "flagged_units": 7880,
+      "flagged_prs": 668,
+      "flags_per_100_prs": 358.83,
+      "undone": 0.0858,
+      "undone_ci": [
+       0.0798,
+       0.0922
+      ],
+      "oe": 0.772,
+      "false_alarms_per_100_prs": 14.3,
+      "commented": 0.00038,
+      "commented_n": 3,
+      "review_oe": 2.434,
+      "bins": {
+       "1-50": {
+        "flagged": 10,
+        "undone": 0.1,
+        "base": 0.1969
+       },
+       "51-200": {
+        "flagged": 59,
+        "undone": 0.3051,
+        "base": 0.1458
+       },
+       "201-1000": {
+        "flagged": 456,
+        "undone": 0.114,
+        "base": 0.1484
+       },
+       ">1000": {
+        "flagged": 7355,
+        "undone": 0.0823,
+        "base": 0.1085
+       }
+      },
+      "oe_ci": [
+       0.613,
+       0.96
+      ],
+      "review_oe_ci": [
+       0.0,
+       5.39
+      ],
+      "passes": false,
+      "sensitivity": {
+       "S1_removed_after_merge": {
+        "units": 2501,
+        "events": 837,
+        "rate": 0.3347,
+        "oe": 1.554,
+        "oe_ci": [
+         1.166,
+         1.863
+        ]
+       },
+       "S2_review_loose": {
+        "units": 7880,
+        "events": 3,
+        "rate": 0.0004,
+        "oe": 0.838,
+        "oe_ci": [
+         0.0,
+         1.88
+        ]
+       }
+      }
+     },
      "oe_minus_stock_ci": [
       -0.515,
       -0.073
@@ -16550,6 +16618,74 @@
           0.0
          ]
         }
+       }
+      }
+     },
+     "own_rules": {
+      "flagged_units": 5093,
+      "flagged_prs": 462,
+      "flags_per_100_prs": 480.02,
+      "undone": 0.0913,
+      "undone_ci": [
+       0.0837,
+       0.0995
+      ],
+      "oe": 0.901,
+      "false_alarms_per_100_prs": 19.79,
+      "commented": 0.0,
+      "commented_n": 0,
+      "review_oe": 0.0,
+      "bins": {
+       "1-50": {
+        "flagged": 21,
+        "undone": 0.2381,
+        "base": 0.1758
+       },
+       "51-200": {
+        "flagged": 64,
+        "undone": 0.2812,
+        "base": 0.1521
+       },
+       "201-1000": {
+        "flagged": 374,
+        "undone": 0.1176,
+        "base": 0.1542
+       },
+       ">1000": {
+        "flagged": 4634,
+        "undone": 0.0859,
+        "base": 0.096
+       }
+      },
+      "oe_ci": [
+       0.683,
+       1.176
+      ],
+      "review_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "passes": false,
+      "sensitivity": {
+       "S1_removed_after_merge": {
+        "units": 1325,
+        "events": 290,
+        "rate": 0.2189,
+        "oe": 1.139,
+        "oe_ci": [
+         0.916,
+         1.417
+        ]
+       },
+       "S2_review_loose": {
+        "units": 5093,
+        "events": 0,
+        "rate": 0.0,
+        "oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.0
+        ]
        }
       }
      },
