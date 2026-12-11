@@ -164,7 +164,7 @@
             "oe": 1.46,
             "lo": 1.16,
             "hi": 1.83,
-            "far": 20.1,
+            "far": 19.8,
             "passes": false
           },
           {
@@ -172,8 +172,8 @@
             "name": "Factory rules",
             "kind": "anti-slop",
             "oe": 1.31,
-            "lo": 0.76,
-            "hi": 1.88,
+            "lo": 0.74,
+            "hi": 1.9,
             "far": 21.9,
             "passes": false
           },
@@ -211,10 +211,10 @@
             "id": "A4",
             "name": "eslint-plugin-ai-guard",
             "kind": "anti-slop",
-            "oe": 0.82,
-            "lo": 0.71,
-            "hi": 0.94,
-            "far": 15.2,
+            "oe": 0.76,
+            "lo": 0.65,
+            "hi": 0.88,
+            "far": 14.4,
             "passes": false
           }
         ]

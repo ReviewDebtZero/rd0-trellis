@@ -204,17 +204,17 @@ trellis bench score s.json.gz files/ --stock js=stock --pack stock=js:stock.json
 per 100 PRs, the gap to the stock pack and a pass verdict (default bar: O/E at least 1.5, interval above 1.0, at
 most 3 false alarms per 100 PRs); `--out` writes per-rule and per-size-bin results as JSON.
 
-On 12,000 PRs, [pre-registered](research/experiments/lint_slop/PREREG.md), no anti-slop pack passes and none beats
+On 12,000 PRs, [pre-registered](research/experiments/lint_slop/PREREG.md), no anti-slop pack passes and none clearly beats
 stock ESLint recommended:
 
 | JS/TS pack (4,376 PRs) | O/E [95% CI] | False alarms per 100 PRs |
 |---|---:|---:|
-| Stock ESLint recommended | 1.46 [1.16, 1.83] | 20.1 |
-| Factory rules | 1.31 [0.76, 1.88] | 21.9 |
+| Stock ESLint recommended | 1.46 [1.16, 1.83] | 19.8 |
+| Factory rules | 1.31 [0.74, 1.90] | 21.9 |
 | Cloudflare oxlint-config | 1.25 [1.05, 1.49] | 24.0 |
 | dmmulroy/anti-slop | 1.21 [1.05, 1.39] | 23.5 |
 | Trellis line checks | 1.03 [0.82, 1.26] | 10.3 |
-| eslint-plugin-ai-guard | 0.82 [0.71, 0.94] | 15.2 |
+| eslint-plugin-ai-guard | 0.76 [0.65, 0.88] | 14.4 |
 
 Python, slopgate and two other outcomes are in [the write-up](research/experiments/lint_slop/RESULTS.md).
 `trellis bench score` on the study's lint output reproduces every one of these numbers.

@@ -11,7 +11,14 @@ from rd0_trellis.bench.sample import load, save
 def test_parse_formats(tmp_path):
     root = str(tmp_path)
     es = [
-        {"filePath": f"{root}/1/a/x.ts", "messages": [{"line": 3, "ruleId": "no-var"}, {"line": 4, "ruleId": None}]},
+        {
+            "filePath": f"{root}/1/a/x.ts",
+            "messages": [
+                {"line": 3, "ruleId": "no-var"},
+                {"line": 4, "ruleId": None},
+                {"line": 5, "ruleId": "react/x", "message": "Definition for rule 'react/x' was not found."},
+            ],
+        },
         {"filePath": f"{root}/1/a/y.ts", "messages": [{"fatal": True, "line": 1}]},
     ]
     r = parse("eslint", json.dumps(es), root)
