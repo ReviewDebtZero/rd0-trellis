@@ -1,8 +1,9 @@
 % Walkthrough appendix required by the FSE Tool Demonstrations track (not counted toward the page limit).
+{\raggedright
 This appendix walks through the screencast (\screencastURL{}). Every command runs on a laptop CPU without keys.
 
-\textbf{1. Install and get the data.} \texttt{pip install 'rd0-trellis[bench]'} adds NumPy and PyArrow. The user
-downloads four tables of AIDev (\texttt{pull\_request}, \texttt{pr\_commits}, \texttt{pr\_commit\_details},
+\textbf{1. Install and get the data.} Run \texttt{pip install 'rd0-trellis[bench]'}, which adds NumPy and PyArrow. Then
+download four tables of AIDev (\texttt{pull\_request}, \texttt{pr\_commits}, \texttt{pr\_commit\_details},
 \texttt{pr\_review\_comments}) from Hugging Face into one directory.
 
 \textbf{2. Draw a sample.} \texttt{trellis bench sample \textasciitilde/aidev s.json.gz --sample 200} keeps 200
@@ -24,4 +25,4 @@ own line checks are added as a baseline unless \texttt{--no-trellis} is given. \
 \texttt{--bar-ci-low} and \texttt{--bar-false-alarms} change the pass bar.
 
 \textbf{6. Reproduce the paper.} \path{research/experiments/lint_slop/README.md} lists the commands, pinned pack
-versions and the pre-registration; \path{research/results/lint_slop_v1.json} holds every number in this paper.
+versions and the pre-registration; \path{research/results/lint_slop_v1.json} holds every number in this paper.\par}

@@ -1,5 +1,8 @@
 % FSE 2027 Tool Demonstrations (4 pages + 1 of references; single-blind). Numbers: ../negative/generated/*.tex
 % (from research/results via ../negative/make_numbers.py) and generated/bench.tex (make_bench_numbers.py).
+% Set \reneacceptedtrue if the companion ICPC 2027 RENE empirical paper is accepted on Jan 14, 2027.
+\newif\ifreneaccepted
+\reneacceptedfalse
 \documentclass[sigconf,screen]{acmart}
 \usepackage{booktabs}
 \input{../negative/generated/numbers.tex}
@@ -46,10 +49,10 @@ should show that its flags point at code people actually changed. Doing that by 
 every file version they touched, a way to run each linter on those files, a join from findings to the lines each
 commit added, an outcome, and a baseline that removes the effect of PR size. Trellis Bench packages these steps.
 
-\textbf{Contributions.} (1)~Trellis Bench, an open-source, CPU-only tool that scores any lint pack against what
-happened to the flagged lines in real agent PRs; (2)~a size-matched O/E score with a stock-linter comparison,
-so a pack is judged against the linter a team already has, not against no linter; (3)~a demonstration: a
-pre-registered run on \nPRs{} AIDev PRs whose result is negative.
+\textbf{Contributions.} (1)~Trellis Bench, an open-source, CPU-only CLI tool that scores any lint pack against what
+happened to the flagged lines in real agent PRs; (2)~a size-matched O/E scorer with paired stock-linter comparisons
+and bootstrap intervals, so a pack is judged against the linter a team already has, not against no linter; (3)~a
+worked demonstration on \nPRs{} AIDev PRs (plus a 2-minute 200-PR demo workflow) illustrating the tool's output.
 
 \section{Trellis Bench}
 \label{sec:tool}
@@ -71,6 +74,7 @@ trellis bench score s.json.gz files/ --stock js=stock \
 \end{verbatim}
 \vspace{-1.5em}
 \caption{Scoring a pack (\texttt{mine}) against stock ESLint on a 200-PR sample.}
+\Description{Command-line sequence showing pip install rd0-trellis[bench], trellis bench sample on 200 AIDev PRs, trellis bench fetch, trellis bench lint for stock ESLint and a custom Oxlint pack, and trellis bench score.}
 \label{fig:usage}
 \end{figure}
 
@@ -102,10 +106,10 @@ interval for the gap to the stock pack. A \emph{false alarm} is a merged PR with
 per size bin, and a pass verdict against a bar the user sets (default: O/E $\ge$ 1.5, lower bound above 1.0, at
 most 3 false alarms per 100 PRs). Output is a Markdown table and a JSON file.
 
-\textbf{Cost and checks.} \demoSentence{} The full \nPRs{}-PR run fetched \nVersions{} file versions; the seven
-faster packs took about 25 minutes on 8 CPU cores. The study in Section~\ref{sec:demo} was first run with one-off scripts;
-rerunning \texttt{score} on the same lint output reproduces all \reproVals{} values we compared
-(\reproBad{} mismatches; \texttt{bench\_repro.py} in the artifact).
+\textbf{Cost and checks.} \demoSentence{} The full \nPRs{}-PR run sampled \nVersions{} file versions (\fetchedShare{}
+fetched); the seven faster packs took about 25 minutes on 8 CPU cores. The study in Section~\ref{sec:demo} was first
+run with one-off scripts; rerunning \texttt{score} on the same lint output reproduces all \reproVals{} values we
+compared (\reproBad{} mismatches; \texttt{bench\_repro.py} in the artifact).
 
 \section{Demonstration: Does Lint Catch Slop?}
 \label{sec:demo}
@@ -136,23 +140,26 @@ Pack & Id & O/E [95\% CI] & FA\\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_bins_js.png}
+\includegraphics[width=\columnwidth]{../../experiments/lint_slop/figures/lint_slop_bins_js.pdf}
 \caption{JS/TS: share of lines later undone, by PR size. Black: all added lines. Solid: anti-slop packs; dotted:
 baselines.}
+\Description{Line chart of JS/TS undone line share across four PR size bins (1-50, 51-200, 201-1000, >1000 added lines) for all added lines, four anti-slop packs, and two baselines.}
 \label{fig:bins}
 \end{figure}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.png}
-\caption{All packs: O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms
-per 100 PRs (bottom; dashed: limit 3). Green: anti-slop packs; grey: baselines.}
+\includegraphics[width=0.8\textwidth]{../../experiments/lint_slop/figures/lint_slop_oe.pdf}
+\caption{Full-sample packs: O/E with 95\% intervals (top; dashed: pass bar 1.5) and false alarms
+per 100 PRs (bottom; dashed: limit 3). Green: anti-slop packs; grey: baselines. slopgate ran on half the PRs and is in
+Table~\ref{tab:main} only.}
+\Description{Four-panel bar chart comparing JS/TS and Python full-sample packs on size-matched O/E with 95 percent confidence intervals against the 1.5 pass bar and on false alarms per 100 PRs against the limit of 3.}
 \label{fig:oe}
 \end{figure*}
 
 \textbf{Result.} No pack passes (Table~\ref{tab:main}, Fig.~\ref{fig:oe}). In JS/TS (\nPRsjs{} PRs, \baseUndonejs{} of added lines
 undone), stock ESLint recommended has the highest O/E (\oeBone{} \oeciBone{}). anti-slop (\oeAone{}) and
-Cloudflare's config (\oeAtwo{}) score below it, with gap intervals \dstockAone{} and \dstockAtwo{}. Factory's rules
+Cloudflare's config (\oeAtwo{}) score below it, with paired gap intervals \dstockAone{} and \dstockAtwo{} (PR bootstrap). Factory's rules
 (\oeAthree{} \oeciAthree{}) cannot be told apart from stock. Lines flagged by ai-guard are undone \emph{less} often
 than an average added line (\oeAfour{} \oeciAfour{}). In Python, SlopCodeBench's Ruff codes (\oePone{}) match Ruff
 defaults (\oeBtwo{}). The anti-slop packs flag \flagprsAfour{} to \flagprsPone{} of PRs (anti-slop: \flagprsAone{} of JS/TS PRs), and every method
@@ -162,15 +169,17 @@ needs files the single-file setup does not fetch. Trellis's own checks flag fewe
 per 100 in JS/TS) but score at chance (\oeBthreejs{}).
 
 \textbf{What the tool showed beyond the verdict.} PRs over 1,000 added lines hold \bigShareUnitsjs{} of JS/TS
-added lines and \bigShareFlagMin{}--\bigShareFlagMax{} of every pack's flags; without size bins every pack would
-look better than it is (Fig.~\ref{fig:bins}). Results move between samples: on slopgate's half, stock ESLint scores
+added lines and \bigShareFlagMin{}--\bigShareFlagMax{} of every pack's flags; here size binning moves no pack's ratio
+by more than \sizeAdjMax{}, but undone rates run from \binUndoneSmalljs{} to \binUndoneBigjs{} across size bins
+(Fig.~\ref{fig:bins}), so a sample with a different size mix or a pack whose flags cluster in large PRs would be
+misread without it. Results move between samples: on slopgate's half, stock ESLint scores
 \oeBonehalf{} and Factory \oeAthreehalf{}, which is why the tool reports intervals and a paired gap rather than
 rankings. Of \nRulePairs{} pack--rule pairs with at least 30 flagged lines, \nRulePass{} pass alone (for example
 ESLint's \texttt{no-useless-escape}); with that many tests some pass by chance, so they are leads only.
 \begin{table}[t]
-\caption{Sensitivity, O/E [95\% CI]. S1: line survived its merged PR but is gone from the default branch today.
-Review: line got an inline review comment (strict join; flagged lines with a comment in brackets). S2: looser
-review join.}
+\caption{Sensitivity outcomes. S1 and S2 show O/E [95\% CI]; Review shows O/E (flagged lines with a comment). S1: line
+survived its merged PR but is gone from the default branch today. Review: strict inline review-comment join. S2:
+looser review join. $^\dagger$slopgate: seeded half of the PRs.}
 \label{tab:sens}
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -183,18 +192,19 @@ Pack & S1 after merge & Review (n) & S2 loose\\
 \end{tabular}
 \end{table}
 
-\textbf{Sensitivity.} Two outcomes registered in advance gave the same verdict (Table~\ref{tab:sens}): lines that survived the merged PR but
-are gone from the default branch today (stock ESLint \soneBone{}, anti-slop \soneAone{}, Cloudflare \soneAtwo{};
-every JS/TS interval overlaps stock's) and inline review comments (rare, \baseCommentedjs{} per 10,000 added
-lines; stock ESLint \revBone{} \revciBone{} against anti-slop \revAone{}). False alarms do not depend on the
-outcome, so no pack passes under any of the three. These two checks were run with the study scripts in the
-artifact.
+\textbf{Sensitivity.} Two sensitivity outcomes added after the primary run (Amendment~1) gave the same practical
+verdict (Table~\ref{tab:sens}): lines that survived the merged PR but are gone from the default branch today (stock
+ESLint \soneBone{}, anti-slop \soneAone{}, Cloudflare \soneAtwo{}; every JS/TS interval overlaps stock's) and inline
+review comments (rare, \baseCommentedjs{} per 10,000 added lines; stock ESLint \revBone{} \revciBone{} against
+anti-slop \revAone{}). Under the primary false-alarm limit of 3, no pack passes under any outcome, and across all
+three outcomes no anti-slop pack's paired difference from the stock linter is above 0. These two checks were run with
+the study scripts in the artifact.
 
 \textbf{Implications.} Pack authors can now report O/E against stock ESLint or Ruff on public PRs instead of
 self-measured precision. For teams, a stock linter already carries most of the signal these packs offer, and
-every pack, stock included, is too noisy to block merges on as it is. Trellis's \texttt{check} command fails a PR
-only when it adds findings for a rule marked as an error, as ratchets such as Betterer~\cite{betterer} do; we have
-not measured whether that mode helps.
+every pack, stock included, is too noisy to block merges on as it is. Because our false-alarm count already restricts
+to lines added by the PR, a ``new findings only'' ratchet (such as Trellis's \texttt{check} command or
+Betterer~\cite{betterer}) inherits the same per-rule false-alarm rate unless restricted to high-precision rules.
 
 \section{Limitations and Related Work}
 ``Undone'' is a proxy: it records what the agent, a reviewer or CI changed before merge, not whether the code was
@@ -211,14 +221,27 @@ Discipline measures the precision of its own gates on agent PRs~\cite{discipline
 linters on PR diffs but does not score them. We know of no tool that scores different lint packs against the same
 outcome on the same real agent PRs.
 
+\ifreneaccepted
+\textbf{Relation to companion empirical paper.} The full \nPRs{}-PR empirical study, per-rule breakdown, and
+robustness checks are reported in our companion ICPC 2027 RENE paper~\cite{jain2027slop}. This demonstration paper
+contributes the reusable \texttt{trellis bench} CLI tool, its four-stage resumable architecture, its 2-minute 200-PR
+demo workflow, and its reproduction verification (\reproVals{}/\reproVals{} values matched).
+\fi
+
 \section{Availability}
+{\raggedright
 Source, pre-registration, scripts, results and figures: \url{https://github.com/ReviewDebtZero/rd0-trellis}
 (MIT). Trellis is on PyPI as \texttt{rd0-trellis}; \texttt{bench} ships in its next release. Screencast:
 \screencastURL{}. Trellis Bench is new and has no users outside its authors yet.
 
+\textbf{AI use disclosure.} Devin (Cognition AI) was used under author direction to help write code, run deterministic
+scripts, draft prose, and verify citations. Every reported number is generated by deterministic scripts from committed
+result files; the authors reviewed all content and take full responsibility for it.\par}
+
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
+\clearpage
 \appendix
 \section{Demonstration Walkthrough (not for publication)}
 \input{walkthrough.tex}
