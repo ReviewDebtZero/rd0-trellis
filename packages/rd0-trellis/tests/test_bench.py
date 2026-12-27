@@ -126,8 +126,14 @@ def test_fetch_rejects_path_traversal(tmp_path):
     assert not (tmp_path / "escape.py").exists()
 
 
-def test_parse_normalizes_backslashes(tmp_path):
+def test_parse_normalizes_separators(tmp_path, monkeypatch):
+    import os
+
     ox = {"diagnostics": [{"filename": r"1\a\x.ts", "code": "eslint(no-var)", "labels": [{"span": {"line": 2}}]}]}
+    if os.sep == "/":
+        # On POSIX, literal backslashes in filenames are preserved.
+        assert parse("oxlint", json.dumps(ox), str(tmp_path))[r"1\a\x.ts"][1] == [[2, "eslint(no-var)"]]
+    monkeypatch.setattr(os, "sep", "\\")
     assert parse("oxlint", json.dumps(ox), str(tmp_path))["1/a/x.ts"][1] == [[2, "eslint(no-var)"]]
     sg = '{"findings": [{"file": "sub\\\\x.py", "start": {"line": 3}, "ruleId": "py/x"}], "stats": {}}'
     assert parse("slopgate", sg, str(tmp_path), "1/a")["1/a/sub/x.py"][1] == [[3, "py/x"]]
@@ -187,3 +193,7 @@ def test_score_zero_expected_undos_and_slopgate_meta(tmp_path):
     m = res["languages"]["py"]["packs"]["sg"]
     assert m["oe"] is None and m["passes"] is False
     assert m["parsed_share"] == 0.5 and m["evaluable"] is False
+    # Mixed-language slopgate stats (more files than this language) must not deduct other languages' errors.
+    (tmp_path / "sg.jsonl.meta.json").write_text(json.dumps({"slopgate_stats": {"files": 10, "parseErrors": 5}}))
+    res2 = score(s, str(files), [("sg", "py", str(out), "slopgate")], boots=20)
+    assert res2["languages"]["py"]["packs"]["sg"]["parsed_share"] == 1.0

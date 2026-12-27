@@ -29,7 +29,7 @@ def parse(fmt: str, out: str, root: str, base: str = "") -> dict:
     if fmt == "slopgate":
         out = out[out.index("{") :]
     d = json.loads(out)
-    rel = lambda f: (os.path.relpath(f, root) if os.path.isabs(f) else os.path.normpath(f)).replace("\\", "/")  # noqa: E731
+    rel = lambda f: (os.path.relpath(f, root) if os.path.isabs(f) else os.path.normpath(f)).replace(os.sep, "/")  # noqa: E731
     if fmt == "eslint":
         for f in d:
             r = res[rel(f["filePath"])]
@@ -57,9 +57,9 @@ def parse(fmt: str, out: str, root: str, base: str = "") -> dict:
                 r[1].append([x["location"]["row"], x["code"]])
     elif fmt == "slopgate":
         for x in d.get("findings", []):
-            res[os.path.join(base, x["file"]).replace("\\", "/")][1].append([x["start"]["line"], x["ruleId"]])
+            res[os.path.join(base, x["file"]).replace(os.sep, "/")][1].append([x["start"]["line"], x["ruleId"]])
         for x in d.get("parseErrors", []) if isinstance(d.get("parseErrors"), list) else []:
-            res[os.path.join(base, x.get("file", "")).replace("\\", "/")][0] = False
+            res[os.path.join(base, x.get("file", "")).replace(os.sep, "/")][0] = False
     else:
         raise ValueError(f"unknown format {fmt!r}; use one of {', '.join(FORMATS)}")
     return res
