@@ -118,6 +118,7 @@ for r in t.to_pylist():
             if x.startswith("+") and x[1:].strip():
                 commented_loose.add((pid, r["path"], h(x[1:])))
 
+Path(a.out).parent.mkdir(parents=True, exist_ok=True)
 with open(a.out, "wb") as fh:
     pickle.dump(
         {
