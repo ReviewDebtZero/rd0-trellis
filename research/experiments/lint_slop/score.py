@@ -85,14 +85,15 @@ with open(a.prepared, "rb") as fh:
 status = json.loads((Path(a.files) / "status.json").read_text())
 pr, added, removed, versions = d["pr"], d["added"], d["removed"], d["versions"]
 ok_v = {tuple(k.split("|", 2)) for k, s in status.items() if s == "ok"}
-fetch = collections.Counter(str(status.get("|".join(k), "missing")) for k in versions)
-fetched_share = (fetch["ok"] + fetch["skip"]) / max(1, len(versions))
 SKIP = set(filter(None, a.skip.split(",")))
 if a.subset_seed is not None:  # same half as lint.py --subset-seed: pull requests with a fetched file
     pool = sorted({k[0] for k in ok_v})
     random.Random(a.subset_seed).shuffle(pool)
     keep = set(pool[: len(pool) // 2])
     versions = {k: v for k, v in versions.items() if k[0] in keep}
+    pr = {p: m for p, m in pr.items() if p in keep}
+fetch = collections.Counter(str(status.get("|".join(k), "missing")) for k in versions)
+fetched_share = (fetch["ok"] + fetch["skip"]) / max(1, len(versions))
 
 
 def undone(pid, path, h):
