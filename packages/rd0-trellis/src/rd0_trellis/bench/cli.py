@@ -29,14 +29,11 @@ def cmd_fetch(a) -> int:
 def cmd_lint(a) -> int:
     from .lint import run
 
-    print(
-        json.dumps(
-            run(
-                a.files, a.out, a.cmd, a.format, a.lang, jobs=a.jobs, chunk=a.chunk, subset_seed=a.subset_seed, log=_log
-            )
-        )
+    summary = run(
+        a.files, a.out, a.cmd, a.format, a.lang, jobs=a.jobs, chunk=a.chunk, subset_seed=a.subset_seed, log=_log
     )
-    return 0
+    print(json.dumps(summary))
+    return 1 if summary["files"] and summary["not_ok"] == summary["files"] else 0
 
 
 def _pack(spec: str):
@@ -46,7 +43,11 @@ def _pack(spec: str):
         lg, rest = rest.split(":", 1)
     except ValueError:
         raise SystemExit(f"trellis bench: --pack {spec!r}: expected NAME=LANG:PATH[:LABEL]") from None
-    path, _, label = rest.partition(":")
+    if len(rest) >= 2 and rest[0].isalpha() and rest[1] == ":":
+        p_tail, _, label = rest[2:].partition(":")
+        path = rest[:2] + p_tail
+    else:
+        path, _, label = rest.partition(":")
     if lg not in ("js", "py"):
         raise SystemExit(f"trellis bench: --pack {spec!r}: language must be js or py")
     return name, lg, path, label or name

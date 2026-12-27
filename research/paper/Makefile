@@ -7,6 +7,8 @@ figs:
 workshop:
 	cd $@ && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 bench:
+	python3 negative/make_numbers.py
+	python3 bench/make_bench_numbers.py
 	cd $@ && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 tooldemo:
 	cd $@ && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex

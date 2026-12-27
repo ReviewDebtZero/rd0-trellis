@@ -187,7 +187,12 @@ def score(
                 m["oe_ci"] = pct(bo)
                 m["review_oe_ci"] = pct(oe_boot(f_n, f_c, base_c_b))
                 m["review_loose_oe_ci"] = pct(oe_boot(f_n, f_c2, base_c2_b))
-                m["passes"] = bool(m["oe"] >= bar["oe"] and m["oe_ci"][0] > bar["ci_low"] and fa <= bar["false_alarms"])
+                m["passes"] = bool(
+                    m["oe"] is not None
+                    and m["oe"] >= bar["oe"]
+                    and m["oe_ci"][0] > bar["ci_low"]
+                    and fa <= bar["false_alarms"]
+                )
             return m, bo
 
         bootv = {}
@@ -205,6 +210,11 @@ def score(
             bootv[name] = bo
             m["label"] = label
             if files_n is not None:
+                meta_p = Path(path + ".meta.json")
+                if meta_p.is_file() and ok_n == files_n:
+                    pe = json.loads(meta_p.read_text()).get("slopgate_stats", {}).get("parseErrors", 0)
+                    if pe:
+                        ok_n = max(0, ok_n - pe)
                 m["files"], m["parsed_share"] = files_n, round(ok_n / max(1, files_n), 4)
             m["evaluable"] = m.get("parsed_share", 1) >= 0.9
             m["rules"] = {}

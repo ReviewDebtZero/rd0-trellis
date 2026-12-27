@@ -18,7 +18,7 @@ DONE = ("ok", "skip", 404, "slow")
 
 
 def fetch(s: dict, files: str, threads: int = 32, log=print) -> dict:
-    root = Path(files)
+    root = Path(files).resolve()
     root.mkdir(parents=True, exist_ok=True)
     sp = root / "status.json"
     status = json.loads(sp.read_text()) if sp.exists() else {}
@@ -26,7 +26,15 @@ def fetch(s: dict, files: str, threads: int = 32, log=print) -> dict:
 
     def get(k):
         pid, sha, path = k
-        out = root / pid / sha / path
+        if any(part in ("", ".", "..") or "/" in part or "\\" in part for part in (pid, sha)):
+            return k, "skip"
+        base = (root / pid / sha).resolve()
+        out = (base / path).resolve()
+        try:
+            base.relative_to(root)
+            out.relative_to(base)
+        except ValueError:
+            return k, "skip"
         if out.is_file():
             return k, "ok"
         url = f"https://raw.githubusercontent.com/{s['pr'][pid]['repo']}/{sha}/{urllib.parse.quote(path)}"

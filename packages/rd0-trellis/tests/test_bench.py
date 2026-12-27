@@ -49,6 +49,8 @@ def test_half_is_seeded_and_stable():
 def test_pack_spec():
     assert _pack("b1=js:/t/B1.jsonl:stock ESLint") == ("b1", "js", "/t/B1.jsonl", "stock ESLint")
     assert _pack("p=py:out.jsonl") == ("p", "py", "out.jsonl", "p")
+    assert _pack(r"p=js:C:\a\b.jsonl") == ("p", "js", r"C:\a\b.jsonl", "p")
+    assert _pack(r"p=js:C:\a\b.jsonl:my pack") == ("p", "js", r"C:\a\b.jsonl", "my pack")
     with pytest.raises(SystemExit):
         _pack("p=rb:out.jsonl")
 
@@ -110,3 +112,78 @@ def test_lint_run_and_score(tmp_path):
     out = table(res).split("\n\n")[0].splitlines()
     assert len({len(ln) for ln in out}) == 1  # padded columns
     assert [c.strip() for c in out[2].split("|")[1:5]] == ["py", "fake", "2", "50.0%"]
+
+
+def test_fetch_rejects_path_traversal(tmp_path):
+    from rd0_trellis.bench.fetch import fetch
+
+    s = {
+        "pr": {"../evil": {"repo": "o/r"}, "1": {"repo": "o/r"}},
+        "versions": {("../evil", "sha", "x.py"): {}, ("1", "sha", "../../escape.py"): {}},
+    }
+    counts = fetch(s, str(tmp_path / "files"), threads=1, log=lambda m: None)
+    assert counts == {"skip": 2}
+    assert not (tmp_path / "escape.py").exists()
+
+
+def test_parse_normalizes_backslashes(tmp_path):
+    ox = {"diagnostics": [{"filename": r"1\a\x.ts", "code": "eslint(no-var)", "labels": [{"span": {"line": 2}}]}]}
+    assert parse("oxlint", json.dumps(ox), str(tmp_path))["1/a/x.ts"][1] == [[2, "eslint(no-var)"]]
+    sg = '{"findings": [{"file": "sub\\\\x.py", "start": {"line": 3}, "ruleId": "py/x"}], "stats": {}}'
+    assert parse("slopgate", sg, str(tmp_path), "1/a")["1/a/sub/x.py"][1] == [[3, "py/x"]]
+
+
+def test_half_subset_matches_score_on_mixed_languages(tmp_path):
+    files = tmp_path / "files"
+    status = {}
+    for pid, ext in [("1", "js"), ("2", "js"), ("3", "py"), ("4", "py")]:
+        f = files / pid / "s1" / f"a.{ext}"
+        f.parent.mkdir(parents=True)
+        f.write_text("x\n")
+        status[f"{pid}|s1|a.{ext}"] = "ok"
+    (files / "status.json").write_text(json.dumps(status))
+    fake = tmp_path / "noop.py"
+    fake.write_text("print('[]')\n")
+    out = tmp_path / "py.jsonl"
+    run(str(files), str(out), f"{sys.executable} {fake}", "ruff", "py", jobs=1, subset_seed=0, log=lambda m: None)
+    got_pids = {json.loads(line)["file"].split("/", 1)[0] for line in out.read_text().splitlines()}
+    expected_pids = half({"1", "2", "3", "4"}, 0) & {"3", "4"}
+    assert got_pids == expected_pids
+
+
+def test_cmd_lint_exits_nonzero_on_total_failure(tmp_path):
+    import types
+
+    from rd0_trellis.bench.cli import cmd_lint
+
+    _, files = _sample(tmp_path)
+    args = types.SimpleNamespace(
+        files=str(files),
+        out=str(tmp_path / "bad.jsonl"),
+        cmd="nonexistent-linter-binary-xyz",
+        format="ruff",
+        lang="py",
+        jobs=1,
+        chunk=10,
+        subset_seed=None,
+    )
+    assert cmd_lint(args) == 1
+
+
+def test_score_zero_expected_undos_and_slopgate_meta(tmp_path):
+    pytest.importorskip("numpy")
+    from rd0_trellis.bench.score import score
+
+    s, files = _sample(tmp_path)
+    s["removed"] = {}  # zero undone lines in every bin -> exp_u == 0
+    out = tmp_path / "sg.jsonl"
+    lines = [
+        json.dumps({"file": "1/s1/x.py", "ok": True, "findings": [[1, "py/x"]]}),
+        json.dumps({"file": "2/s2/y.py", "ok": True, "findings": []}),
+    ]
+    out.write_text("\n".join(lines) + "\n")
+    (tmp_path / "sg.jsonl.meta.json").write_text(json.dumps({"slopgate_stats": {"files": 2, "parseErrors": 1}}))
+    res = score(s, str(files), [("sg", "py", str(out), "slopgate")], boots=20)
+    m = res["languages"]["py"]["packs"]["sg"]
+    assert m["oe"] is None and m["passes"] is False
+    assert m["parsed_share"] == 0.5 and m["evaluable"] is False
