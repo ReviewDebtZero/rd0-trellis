@@ -108,8 +108,9 @@ matters for its \texttt{no-undef} rule (Section~\ref{sec:rob}).
 \textbf{Data.} AIDev~\cite{li2026aidev} (Hugging Face revision \texttt{b8dc67d}) holds agent-authored PRs from
 GitHub with their commits and patches. We keep PRs with two or more commits, because a single-commit PR cannot
 undo its own lines. We shuffle them with seed 0 and take the first \nPRs{} (\nMerged{} merged). AIDev stores
-patches, but linters need whole files, so we fetched every JS/TS and Python file at every commit that changed it
-from GitHub's public raw URLs: \nVersions{} versions, of which \fetchedShare{} were still available
+patches, but linters need whole files, so we fetched every JS/TS and Python file at every commit that added non-blank
+lines to it (a deletion-only change leaves no added line to score), except paths Trellis skips by default such as
+\texttt{node\_modules/}, from GitHub's public raw URLs: \nVersions{} versions, of which \fetchedShare{} were still available
 (stop rule K1 required 60\%). This leaves \nPRsjs{} PRs with JS/TS changes and \nPRspy{} with Python changes; the
 other sampled PRs change neither language or have no fetched file, and every analysis below is on these two sets.
 Each file is linted alone, without its dependencies or the project's config, so every pack sees the same input.

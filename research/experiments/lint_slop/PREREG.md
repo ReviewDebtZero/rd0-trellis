@@ -159,6 +159,15 @@ All logged before any outcome was computed.
    counts to the half; before, they counted all PRs. (g) slopgate's unevaluated-file counts, previously only in
    the run log's summary line, are copied by hand into `results/lint_slop_v1_sg_coverage.json`; placed next to the
    lint output as `SG_coverage.json`, `score.py` copies them into the results.
+7. 2026-12-27, clarification and replication fixes from a code review, after the results were seen. No result was
+   re-run or changed. (a) "Files" above says every row whose status is not `removed`; `prepare.py` keeps only rows
+   that add at least one non-blank line, because a deletion-only change has no added line to score. The 175,013 file
+   versions and the fetched share count those rows only. (b) `prepare.py` creates its output directory. (c) `lint.py`
+   now writes `SG_coverage.json` itself. (d) `fetch_head.py` keeps the first fetch date when rerun on an existing
+   snapshot. (e) `score.py --subset-seed` now restricts the top-level `prs`, `merged` and `fetch` counts to the half.
+   The committed `lint_slop_v1_half.json` predates this: those three fields, `fetched_share` and `K1_stop` there
+   describe the full sample. No table or paper number reads them; its `file_versions` and per-language results are
+   for the half.
 
 ## Amendment 1: sensitivity outcomes (2026-12-06)
 
