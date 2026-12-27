@@ -212,8 +212,9 @@ def score(
             if files_n is not None:
                 meta_p = Path(path + ".meta.json")
                 if meta_p.is_file() and ok_n == files_n:
-                    pe = json.loads(meta_p.read_text()).get("slopgate_stats", {}).get("parseErrors", 0)
-                    if pe:
+                    stats = json.loads(meta_p.read_text()).get("slopgate_stats", {})
+                    pe = stats.get("parseErrors", 0)
+                    if pe and stats.get("files") == files_n:
                         ok_n = max(0, ok_n - pe)
                 m["files"], m["parsed_share"] = files_n, round(ok_n / max(1, files_n), 4)
             m["evaluable"] = m.get("parsed_share", 1) >= 0.9
