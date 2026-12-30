@@ -1,0 +1,818 @@
+{
+ "seconds": {
+  "sample": 75,
+  "fetch": 22,
+  "lint_stock": 14,
+  "lint_antislop": 4,
+  "score": 0
+ },
+ "cpus": 8,
+ "score": {
+  "prs": 200,
+  "merged": 131,
+  "file_versions": 4220,
+  "fetch": {
+   "ok": 4185,
+   "skip": 26,
+   "404": 9
+  },
+  "fetched_share": 0.9979,
+  "subset_seed": null,
+  "pass_bar": {
+   "oe": 1.5,
+   "ci_low": 1.0,
+   "false_alarms": 3.0
+  },
+  "languages": {
+   "js": {
+    "prs": 76,
+    "units": 76134,
+    "base_undone": 0.0815,
+    "base_commented": 5e-05,
+    "base_commented_loose": 9e-05,
+    "bins": {
+     "1-50": {
+      "prs": 15,
+      "units": 233,
+      "undone": 0.1502,
+      "commented": 0.0
+     },
+     "51-200": {
+      "prs": 16,
+      "units": 873,
+      "undone": 0.2153,
+      "commented": 0.00229
+     },
+     "201-1000": {
+      "prs": 15,
+      "units": 3112,
+      "undone": 0.0717,
+      "commented": 0.0
+     },
+     ">1000": {
+      "prs": 30,
+      "units": 71916,
+      "undone": 0.0801,
+      "commented": 3e-05
+     }
+    },
+    "packs": {
+     "stock": {
+      "flagged_units": 1592,
+      "flagged_prs": 36,
+      "flags_per_100_prs": 2094.74,
+      "undone": 0.1181,
+      "undone_ci": [
+       0.1031,
+       0.1349
+      ],
+      "oe": 1.458,
+      "false_alarms_per_100_prs": 9.21,
+      "commented": 0.00063,
+      "commented_n": 1,
+      "review_oe": 13.921,
+      "review_loose_n": 1,
+      "review_loose_oe": 8.154,
+      "bins": {
+       "1-50": {
+        "flagged": 2,
+        "undone": 0.0,
+        "base": 0.1502
+       },
+       "51-200": {
+        "flagged": 13,
+        "undone": 0.0,
+        "base": 0.2153
+       },
+       "201-1000": {
+        "flagged": 65,
+        "undone": 0.0154,
+        "base": 0.0717
+       },
+       ">1000": {
+        "flagged": 1512,
+        "undone": 0.1237,
+        "base": 0.0801
+       }
+      },
+      "oe_ci": [
+       0.479,
+       2.578
+      ],
+      "review_oe_ci": [
+       0.0,
+       28.578
+      ],
+      "review_loose_oe_ci": [
+       0.0,
+       18.998
+      ],
+      "passes": false,
+      "label": "Stock ESLint recommended",
+      "files": 3227,
+      "parsed_share": 0.9994,
+      "evaluable": true,
+      "rules": {
+       "@typescript-eslint/no-explicit-any": {
+        "flagged_units": 721,
+        "flagged_prs": 20,
+        "flags_per_100_prs": 948.68,
+        "undone": 0.0361,
+        "undone_ci": [
+         0.0247,
+         0.0523
+        ],
+        "oe": 0.45,
+        "false_alarms_per_100_prs": 7.89,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.162,
+         1.172
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "@typescript-eslint/no-require-imports": {
+        "flagged_units": 84,
+        "flagged_prs": 13,
+        "flags_per_100_prs": 110.53,
+        "undone": 0.0833,
+        "undone_ci": [
+         0.041,
+         0.1622
+        ],
+        "oe": 1.03,
+        "false_alarms_per_100_prs": 7.89,
+        "commented": 0.0119,
+        "commented_n": 1,
+        "review_oe": 228.482,
+        "review_loose_n": 1,
+        "review_loose_oe": 129.692,
+        "oe_ci": [
+         0.0,
+         1.922
+        ],
+        "review_oe_ci": [
+         0.0,
+         636.947
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         424.631
+        ],
+        "passes": false
+       },
+       "@typescript-eslint/no-unused-vars": {
+        "flagged_units": 208,
+        "flagged_prs": 22,
+        "flags_per_100_prs": 273.68,
+        "undone": 0.149,
+        "undone_ci": [
+         0.107,
+         0.2038
+        ],
+        "oe": 1.834,
+        "false_alarms_per_100_prs": 7.89,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.432,
+         4.169
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "no-undef": {
+        "flagged_units": 503,
+        "flagged_prs": 17,
+        "flags_per_100_prs": 661.84,
+        "undone": 0.2266,
+        "undone_ci": [
+         0.1922,
+         0.2652
+        ],
+        "oe": 2.749,
+        "false_alarms_per_100_prs": 9.21,
+        "commented": 0.00199,
+        "commented_n": 1,
+        "review_oe": 28.185,
+        "review_loose_n": 1,
+        "review_loose_oe": 15.462,
+        "oe_ci": [
+         0.115,
+         4.775
+        ],
+        "review_oe_ci": [
+         0.0,
+         147.324
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         98.216
+        ],
+        "passes": false
+       },
+       "rulesdir/no-hardcoded-colors": {
+        "flagged_units": 55,
+        "flagged_prs": 1,
+        "flags_per_100_prs": 72.37,
+        "undone": 0.0,
+        "undone_ci": [
+         0.0,
+         0.0653
+        ],
+        "oe": 0.0,
+        "false_alarms_per_100_prs": 1.32,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       }
+      }
+     },
+     "antislop": {
+      "flagged_units": 4878,
+      "flagged_prs": 62,
+      "flags_per_100_prs": 6418.42,
+      "undone": 0.0754,
+      "undone_ci": [
+       0.0684,
+       0.0832
+      ],
+      "oe": 0.924,
+      "false_alarms_per_100_prs": 23.68,
+      "commented": 0.0,
+      "commented_n": 0,
+      "review_oe": 0.0,
+      "review_loose_n": 0,
+      "review_loose_oe": 0.0,
+      "bins": {
+       "1-50": {
+        "flagged": 22,
+        "undone": 0.4091,
+        "base": 0.1502
+       },
+       "51-200": {
+        "flagged": 58,
+        "undone": 0.2931,
+        "base": 0.2153
+       },
+       "201-1000": {
+        "flagged": 211,
+        "undone": 0.019,
+        "base": 0.0717
+       },
+       ">1000": {
+        "flagged": 4587,
+        "undone": 0.0737,
+        "base": 0.0801
+       }
+      },
+      "oe_ci": [
+       0.699,
+       1.282
+      ],
+      "review_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "review_loose_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "passes": false,
+      "label": "anti-slop",
+      "files": 3227,
+      "parsed_share": 0.9966,
+      "evaluable": true,
+      "rules": {
+       "anti-slop(no-chained-type-assertions)": {
+        "flagged_units": 49,
+        "flagged_prs": 11,
+        "flags_per_100_prs": 64.47,
+        "undone": 0.0612,
+        "undone_ci": [
+         0.021,
+         0.1652
+        ],
+        "oe": 0.771,
+        "false_alarms_per_100_prs": 3.95,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         1.547
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(no-known-value-widening)": {
+        "flagged_units": 153,
+        "flagged_prs": 14,
+        "flags_per_100_prs": 201.32,
+        "undone": 0.0065,
+        "undone_ci": [
+         0.0012,
+         0.0361
+        ],
+        "oe": 0.082,
+        "false_alarms_per_100_prs": 9.21,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.357
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(no-module-mocking)": {
+        "flagged_units": 93,
+        "flagged_prs": 11,
+        "flags_per_100_prs": 122.37,
+        "undone": 0.0215,
+        "undone_ci": [
+         0.0059,
+         0.0751
+        ],
+        "oe": 0.259,
+        "false_alarms_per_100_prs": 5.26,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.655
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(no-runtime-typeof)": {
+        "flagged_units": 246,
+        "flagged_prs": 32,
+        "flags_per_100_prs": 323.68,
+        "undone": 0.0488,
+        "undone_ci": [
+         0.0281,
+         0.0833
+        ],
+        "oe": 0.601,
+        "false_alarms_per_100_prs": 25.0,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.129,
+         1.265
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(no-unknown-parameters)": {
+        "flagged_units": 46,
+        "flagged_prs": 10,
+        "flags_per_100_prs": 60.53,
+        "undone": 0.0,
+        "undone_ci": [
+         -0.0,
+         0.0771
+        ],
+        "oe": 0.0,
+        "false_alarms_per_100_prs": 7.89,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(no-unsafe-dictionary-type)": {
+        "flagged_units": 225,
+        "flagged_prs": 15,
+        "flags_per_100_prs": 296.05,
+        "undone": 0.0044,
+        "undone_ci": [
+         0.0008,
+         0.0247
+        ],
+        "oe": 0.055,
+        "false_alarms_per_100_prs": 14.47,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         0.098
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(require-readable-spacing)": {
+        "flagged_units": 3436,
+        "flagged_prs": 60,
+        "flags_per_100_prs": 4521.05,
+        "undone": 0.0818,
+        "undone_ci": [
+         0.0731,
+         0.0914
+        ],
+        "oe": 0.996,
+        "false_alarms_per_100_prs": 22.37,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.797,
+         1.308
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "anti-slop(require-safety-comment-for-type-assertion)": {
+        "flagged_units": 731,
+        "flagged_prs": 28,
+        "flags_per_100_prs": 961.84,
+        "undone": 0.0643,
+        "undone_ci": [
+         0.0487,
+         0.0845
+        ],
+        "oe": 0.796,
+        "false_alarms_per_100_prs": 17.11,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.336,
+         1.499
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "eslint(no-unused-vars)": {
+        "flagged_units": 169,
+        "flagged_prs": 17,
+        "flags_per_100_prs": 222.37,
+        "undone": 0.1716,
+        "undone_ci": [
+         0.1222,
+         0.2356
+        ],
+        "oe": 2.102,
+        "false_alarms_per_100_prs": 6.58,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.386,
+         5.259
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       }
+      },
+      "oe_minus_stock_ci": [
+       -1.612,
+       0.391
+      ],
+      "beats_stock": false
+     },
+     "B3js": {
+      "flagged_units": 151,
+      "flagged_prs": 21,
+      "flags_per_100_prs": 198.68,
+      "undone": 0.0662,
+      "undone_ci": [
+       0.0364,
+       0.1176
+      ],
+      "oe": 0.832,
+      "false_alarms_per_100_prs": 10.53,
+      "commented": 0.0,
+      "commented_n": 0,
+      "review_oe": 0.0,
+      "review_loose_n": 0,
+      "review_loose_oe": 0.0,
+      "bins": {
+       "1-50": {
+        "flagged": 0,
+        "undone": null,
+        "base": 0.1502
+       },
+       "51-200": {
+        "flagged": 0,
+        "undone": null,
+        "base": 0.2153
+       },
+       "201-1000": {
+        "flagged": 10,
+        "undone": 0.0,
+        "base": 0.0717
+       },
+       ">1000": {
+        "flagged": 141,
+        "undone": 0.0709,
+        "base": 0.0801
+       }
+      },
+      "oe_ci": [
+       0.25,
+       1.876
+      ],
+      "review_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "review_loose_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "passes": false,
+      "label": "Trellis line checks",
+      "evaluable": true,
+      "rules": {
+       "bare-suppression": {
+        "flagged_units": 76,
+        "flagged_prs": 12,
+        "flags_per_100_prs": 100.0,
+        "undone": 0.0921,
+        "undone_ci": [
+         0.0453,
+         0.1781
+        ],
+        "oe": 1.153,
+        "false_alarms_per_100_prs": 3.95,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.288,
+         5.597
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       },
+       "commented-out-code": {
+        "flagged_units": 51,
+        "flagged_prs": 10,
+        "flags_per_100_prs": 67.11,
+        "undone": 0.0196,
+        "undone_ci": [
+         0.0035,
+         0.103
+        ],
+        "oe": 0.247,
+        "false_alarms_per_100_prs": 7.89,
+        "commented": 0.0,
+        "commented_n": 0,
+        "review_oe": 0.0,
+        "review_loose_n": 0,
+        "review_loose_oe": 0.0,
+        "oe_ci": [
+         0.0,
+         1.047
+        ],
+        "review_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "review_loose_oe_ci": [
+         0.0,
+         0.0
+        ],
+        "passes": false
+       }
+      },
+      "oe_minus_stock_ci": [
+       -1.927,
+       0.883
+      ],
+      "beats_stock": false
+     }
+    },
+    "stock": "stock"
+   },
+   "py": {
+    "prs": 46,
+    "units": 35745,
+    "base_undone": 0.1483,
+    "base_commented": 0.0002,
+    "base_commented_loose": 0.00039,
+    "bins": {
+     "1-50": {
+      "prs": 8,
+      "units": 148,
+      "undone": 0.1689,
+      "commented": 0.00676
+     },
+     "51-200": {
+      "prs": 8,
+      "units": 518,
+      "undone": 0.139,
+      "commented": 0.0
+     },
+     "201-1000": {
+      "prs": 6,
+      "units": 1816,
+      "undone": 0.0925,
+      "commented": 0.0
+     },
+     ">1000": {
+      "prs": 24,
+      "units": 33263,
+      "undone": 0.1514,
+      "commented": 0.00018
+     }
+    },
+    "packs": {
+     "B3py": {
+      "flagged_units": 30,
+      "flagged_prs": 9,
+      "flags_per_100_prs": 65.22,
+      "undone": 0.1,
+      "undone_ci": [
+       0.0346,
+       0.2562
+      ],
+      "oe": 0.687,
+      "false_alarms_per_100_prs": 8.7,
+      "commented": 0.0,
+      "commented_n": 0,
+      "review_oe": 0.0,
+      "review_loose_n": 0,
+      "review_loose_oe": 0.0,
+      "bins": {
+       "1-50": {
+        "flagged": 0,
+        "undone": null,
+        "base": 0.1689
+       },
+       "51-200": {
+        "flagged": 0,
+        "undone": null,
+        "base": 0.139
+       },
+       "201-1000": {
+        "flagged": 3,
+        "undone": 0.0,
+        "base": 0.0925
+       },
+       ">1000": {
+        "flagged": 27,
+        "undone": 0.1111,
+        "base": 0.1514
+       }
+      },
+      "oe_ci": [
+       0.0,
+       1.662
+      ],
+      "review_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "review_loose_oe_ci": [
+       0.0,
+       0.0
+      ],
+      "passes": false,
+      "label": "Trellis line checks",
+      "evaluable": true,
+      "rules": {}
+     }
+    },
+    "stock": null
+   }
+  }
+ }
+}

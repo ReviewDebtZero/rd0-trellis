@@ -25,7 +25,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <Section id="how" index="03" label="how it works">
+    <Section id="how" index="04" label="how it works">
       <Heading lead="Patterns and counts." accent="No LLM anywhere in the loop." />
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-fg-dim">
         Trellis prefers the linter you already run: when ESLint or Ruff has a rule for it, Trellis writes

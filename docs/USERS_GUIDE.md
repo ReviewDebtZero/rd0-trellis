@@ -66,6 +66,25 @@ ratchet. A rule at `error` fails when the net is positive, so moving code is not
 never blocks a PR. With a local diff it also counts what is left in the tree (`--root` to pick another
 directory). Exit code 1 when any rule failed.
 
+### `trellis bench sample|fetch|lint|score`
+
+Scores any lint pack on real agent PRs from AIDev. Needs `pip install 'rd0-trellis[bench]'` and a local copy of
+four AIDev tables (`pull_request`, `pr_commits`, `pr_commit_details`, `pr_review_comments`).
+
+- `sample AIDEV OUT [--sample N] [--seed S]`: N PRs with at least two commits (default 12,000, seed 0; a smaller
+  N gives a subset of a larger one). Writes added and removed lines per file, Trellis's own line checks and the
+  review-comment joins to one `.json.gz`.
+- `fetch SAMPLE FILES [--threads T]`: downloads every JS/TS and Python file version from
+  `raw.githubusercontent.com` (no token). Resumable; `FILES/status.json` records each file's outcome.
+- `lint FILES OUT --cmd CMD --format eslint|oxlint|ruff|slopgate --lang js|py|both [--subset-seed S]`: runs
+  `CMD <relative paths>` from `FILES` in chunks and writes one JSON line per file:
+  `{"file": ..., "ok": true, "findings": [[line, rule], ...]}`. Files the linter could not parse are `"ok": false`
+  and are left out of scoring.
+- `score SAMPLE FILES --pack NAME=LANG:OUT.jsonl[:LABEL] ... [--stock LANG=NAME] [--out F.json]`: O/E (flagged
+  lines undone, over what the PR-size bin predicts) with a bootstrap interval, false alarms per 100 PRs, the O/E
+  gap to the stock pack, review-comment O/E, per-rule and per-size-bin results, and a verdict against
+  `--bar-oe`, `--bar-ci-low` and `--bar-false-alarms`.
+
 ## `trellis.toml`
 
 ```toml

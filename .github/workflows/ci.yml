@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: pip install "./packages/rd0-trellis[dev]"
+        run: pip install "./packages/rd0-trellis[dev,bench]"
       - name: Tests
         run: python -m pytest -q
         working-directory: packages/rd0-trellis

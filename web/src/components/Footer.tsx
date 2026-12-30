@@ -38,7 +38,7 @@ export function Footer() {
           <div>
             <p className="font-mono text-[12.5px] text-fg-faint">research</p>
             <ul className="mt-3 space-y-2 font-mono text-[13px] text-fg-dim">
-              <li><a href={PAPERS.tooldemo} className="hover:text-accent">Tool demo paper (draft)</a></li>
+              <li><a href={PAPERS.bench} className="hover:text-accent">Tool demo paper (draft)</a></li>
               <li><a href={PAPERS.workshop} className="hover:text-accent">Workshop paper (draft)</a></li>
               <li><a href={PAPERS.research} className="hover:text-accent">Scripts and results</a></li>
               <li><a href={AIDEV} className="hover:text-accent">AIDev dataset</a></li>

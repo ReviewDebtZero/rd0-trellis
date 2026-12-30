@@ -6,6 +6,7 @@ const LINKS = [
   { href: "#demo", label: "demo" },
   { href: "#how", label: "how" },
   { href: "#benchmark", label: "benchmark" },
+  { href: "#lint-packs", label: "lint packs" },
   { href: "#install", label: "install" },
   { href: "#research", label: "research" },
 ];
