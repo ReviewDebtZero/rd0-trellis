@@ -21,6 +21,7 @@ written rules nothing enforces, turns them into checks, and blocks only new debt
 | RQ3 | Built-in scan checks on agent PRs: flags/100 PRs, undone rate vs baseline, false alarms/100 PRs, kill rule | done (PR #3) | `results/scan_v1.json` |
 | RQ3b | Trellis vs an LLM reviewer (Claude Haiku) on the same PRs | done (PR #3) | `results/llm_v1.json` |
 | RQ4 | Does scan debt grow across a repo's successive agent PRs (what the ratchet prevents)? | not run | - |
+| RQ5 | Does lint catch slop? Anti-slop rule packs (anti-slop, Cloudflare oxlint-config, Factory, ai-guard, slopgate, SlopCodeBench Ruff codes) vs stock ESLint/Ruff and Trellis on the same AIDev PRs: are flagged lines undone more than PR size predicts? Pre-registered in `experiments/lint_slop/PREREG.md` | done: no pack passes the pre-registered bar; see `experiments/lint_slop/RESULTS.md` | `results/lint_slop_v1.json`, `results/lint_slop_v1_half.json` |
 
 **Blocking finding.** The spot check shows audit's classifier is the weak point. Common errors: inverted
 "use X instead of Y" (bans X), placeholder names (`new TypeName()`), Python rules mapped to ESLint, CLI flags
