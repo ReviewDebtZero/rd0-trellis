@@ -2,7 +2,7 @@
 
 Usage: python fetch_head.py <prepared.pkl> <files dir> <head dir> [--threads 32]
 Writes <head dir>/<owner>/<repo>/<path>, <head dir>/status.json ({"owner/repo|path": "ok" | "skip" | code}) and
-<head dir>/meta.json (fetch date).
+<head dir>/meta.json (date the snapshot was started; later runs in the same directory keep it).
 """
 
 import argparse
@@ -67,7 +67,9 @@ def get(x):
     return x, "err"
 
 
-(root / "meta.json").write_text(json.dumps({"fetched": datetime.date.today().isoformat(), "ref": "HEAD"}))
+meta = root / "meta.json"
+if not meta.exists():
+    meta.write_text(json.dumps({"fetched": datetime.date.today().isoformat(), "ref": "HEAD"}))
 with cf.ThreadPoolExecutor(a.threads) as ex:
     for i, (x, s) in enumerate(ex.map(get, todo)):
         done["|".join(x)] = s

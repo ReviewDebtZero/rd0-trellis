@@ -158,6 +158,12 @@ for pack in a.packs.split(","):
             w.write(json.dumps({"file": f, "ok": ok, "findings": fs}) + "\n")
     if kind == "slopgate":
         (Path(a.out) / f"{pack}_stats.json").write_text(json.dumps(SG_STATS))
+        cov = {
+            "files": len(mine),
+            "not_evaluated_files": sum(1 for f in mine if not res.get(f, (True,))[0]),
+            "failed_commit_folders": failed,
+        }
+        (Path(a.out) / f"{pack}_coverage.json").write_text(json.dumps(cov))
     print(
         pack,
         "files",
